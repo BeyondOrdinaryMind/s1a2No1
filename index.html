@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>B.O.M. V9.0 — Credit Analyst Pro</title>
-  <link id="dynamic-manifest" rel="manifest" href="" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link id="dynamic-manifest" rel="manifest" href="manifest.json" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="icon-180.png" />
   <style id="local-tailwind">/*! tailwindcss v4.1.10 | MIT License | https://tailwindcss.com */
 @layer properties;
 :root, :host {
@@ -2159,7 +2159,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
             ต้องการขอสินเชื่อขยายกำลังการผลิต 15 ล้านบาท เพื่อยกระดับนวัตกรรมแปรรูปอาหาร แต่ยอดขายปีล่าสุดผันผวน 10%
           </p>
           <div class="mt-2 pt-2 border-t border-slate-700/80 flex items-center justify-between text-[11px]">
-            <span class="text-slate-400">เป้าหมายถัดไป: <strong id="hud-next-npc" class="text-sky-300">นิกัลยา (CSO) เคาน์เตอร์สูง ชั้น 1</strong></span>
+            <span class="text-slate-400">เป้าหมายถัดไป: <strong id="hud-next-npc" class="text-sky-300">นภัสสร (CSO) เคาน์เตอร์สูง ชั้น 1</strong></span>
             <button onclick="openMissionModal()" class="text-amber-400 hover:underline font-semibold ml-2">เปลี่ยนโจทย์</button>
           </div>
         </div>
@@ -2225,7 +2225,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
             <canvas id="npc-portrait-canvas" width="56" height="56" class="w-14 h-14 rounded-2xl bg-slate-800 border border-emerald-400/50 shrink-0"></canvas>
             <div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <h3 id="npc-name" class="font-bold text-sm text-white">นิกัลยา (น้องนิ)</h3>
+                <h3 id="npc-name" class="font-bold text-sm text-white">นภัสสร (น้องนุ่น)</h3>
                 <span id="npc-role-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">CSO &bull; Customer Service</span>
               </div>
               <p id="npc-station" class="text-[11px] text-slate-400 mt-0.5">ชั้น 1 High Counter &bull; คัดกรองและรับเรื่อง</p>
@@ -2299,7 +2299,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         <div class="glass-panel rounded-2xl p-5 lg:col-span-2 flex flex-col">
           <div class="mb-3">
             <h2 class="text-sm font-semibold text-white">🚨 Work Queue List — สัญญาณเตือนล่วงหน้า (Stress DSCR &lt; 1.20x)</h2>
-            <p class="text-[11px] text-slate-400">กดปุ่ม "วิเคราะห์เคส →" เพื่อส่งตัวเลขเข้าห้อง s1a2 Workspace ของพุทธิดา (CA) ทันที</p>
+            <p class="text-[11px] text-slate-400">กดปุ่ม "วิเคราะห์เคส →" เพื่อส่งตัวเลขเข้าห้อง s1a2 Workspace ของพิมพ์ลดา (CA) ทันที</p>
           </div>
           <div id="ov-work-queue" class="space-y-2.5 flex-1 overflow-y-auto"></div>
         </div>
@@ -2361,12 +2361,12 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
             <h1 class="text-xl sm:text-2xl font-bold text-white">🧮 s1a2 Credit Analysis Workspace</h1>
             <span id="ws-active-badge" class="px-2.5 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">CASE-001</span>
           </div>
-          <p class="text-xs text-slate-400">ห้องปฏิบัติการคำนวณ EBITDA, CFADS, Base/Stress/Rate Shock DSCR, CCC, LTV และเกรดอัตโนมัติ (ดูแลโดย พี่เข็ม CA)</p>
+          <p class="text-xs text-slate-400">ห้องปฏิบัติการคำนวณ EBITDA, CFADS, Base/Stress/Rate Shock DSCR, CCC, LTV และเกรดอัตโนมัติ (ดูแลโดย พี่ชุ CA)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="ws-case-selector" onchange="selectWorkspaceCase(this.value)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></select>
           <button onclick="switchTab('game')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
-            🎮 กลับเข้าสาขา (เสนอ BM นิภาพร)
+            🎮 กลับเข้าสาขา (เสนอ BM สมศรี)
           </button>
           <button onclick="switchTab('memo')" class="px-3 py-2 rounded-xl kb-gradient text-white text-xs font-semibold shadow">
             📄 ไปหน้า Credit Memo &rarr;
@@ -2582,15 +2582,15 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         <div class="pt-6 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs text-slate-600 border-t border-slate-200">
           <div>
             <div class="font-bold text-slate-800">ผู้ดูแลลูกค้า (RM)</div>
-            <div>กันตา (RM)</div>
+            <div>กิตติมา (RM)</div>
           </div>
           <div>
             <div class="font-bold text-slate-800">ผู้วิเคราะห์สินเชื่อ (CA)</div>
-            <div>พุทธิดา (CA)</div>
+            <div>พิมพ์ลดา (CA)</div>
           </div>
           <div>
             <div class="font-bold text-slate-800">ผู้อนุมัติ (Branch Manager)</div>
-            <div>นิภาพร (BM) / อนุทิน (BNH กรณีเกินอำนาจ)</div>
+            <div>สมศรี (BM) / อดิศักดิ์ (BNH กรณีเกินอำนาจ)</div>
           </div>
         </div>
       </div>
@@ -2642,7 +2642,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
               <label class="block text-slate-400 mb-1">ชื่อ-นามสกุล พนักงาน / ผู้ใช้งาน</label>
-              <input id="kpi-analyst-name" oninput="saveKpiProfile()" type="text" value="พุทธิดา (Credit Analyst)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+              <input id="kpi-analyst-name" oninput="saveKpiProfile()" type="text" value="พิมพ์ลดา (Credit Analyst)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
             </div>
             <div>
               <label class="block text-slate-400 mb-1">ตำแหน่ง / สายงาน</label>
@@ -2741,7 +2741,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
 
           <div class="grid grid-cols-2 gap-2" id="appearance-fields" style="max-height:38vh;overflow-y:auto"><label>ทรงผม<select id="look-hairStyle" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">สั้น</option><option value="1">บ๊อบ</option><option value="2">ยาว</option><option value="3">มัดผม</option></select></label><label>สีผม<select id="look-hairColor" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">ดำ</option><option value="1">น้ำตาล</option><option value="2">น้ำตาลอ่อน</option><option value="3">เงิน</option></select></label><label>สีผิว<select id="look-skin" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">สว่าง</option><option value="1">กลาง</option><option value="2">แทน</option><option value="3">เข้ม</option></select></label><label>สีตา<select id="look-eyes" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">น้ำตาล</option><option value="1">ดำ</option><option value="2">ฟ้า</option><option value="3">เขียว</option></select></label><label>เครื่องแต่งกาย<select id="look-outfit" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">นักธุรกิจ</option><option value="1">ลำลอง</option><option value="2">สูทเข้ม</option><option value="3">โปโลเขียว</option><option value="4">เสื้อเชิ้ต</option><option value="5">แจ็กเก็ต</option><option value="6">ชุดกีฬา</option><option value="7">ชุดทางการ</option></select></label><label>เครื่องประดับ<select id="look-accessory" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">ไม่มี</option><option value="1">แว่นตา</option><option value="2">ต่างหู</option><option value="3">แว่นกันแดด</option></select></label><label>ท่อนล่าง<select id="look-bottom" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">ตามชุด</option><option value="1">กางเกงสแล็ก</option><option value="2">ยีนส์</option><option value="3">กระโปรง</option><option value="4">กางเกงขาสั้น</option></select></label><label>รองเท้า<select id="look-shoes" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">หนังดำ</option><option value="1">สนีกเกอร์ขาว</option><option value="2">หนังน้ำตาล</option><option value="3">รองเท้าเขียว</option></select></label><label>หมวก<select id="look-head" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">ไม่มี</option><option value="1">หมวกแก๊ป</option><option value="2">หมวกเบเรต์</option><option value="3">หมวกฟาง</option></select></label><label>ข้อมือ<select id="look-wrist" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">ไม่มี</option><option value="1">นาฬิกาเงิน</option><option value="2">นาฬิกาทอง</option><option value="3">กำไล</option></select></label><label>กระเป๋า<select id="look-bag" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">ไม่มี</option><option value="1">กระเป๋าเอกสาร</option><option value="2">กระเป๋าสะพาย</option><option value="3">กระเป๋าเป้</option></select></label><label>คอ<select id="look-neck" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"><option value="0">ตามชุด</option><option value="1">เนกไท</option><option value="2">โบว์</option><option value="3">สร้อยทอง</option><option value="4">ไม่มี</option></select></label></div><button type="button" onclick="lookRandom()" class="bg-slate-700 rounded p-2">สุ่มรูปลักษณ์</button><div>
             <label class="block text-slate-300 font-semibold mb-1">ตั้งชื่อตัวละครของคุณได้อย่างอิสระ</label>
-            <input id="player-name-input" type="text" placeholder="พิมพ์ชื่อของคุณ เช่น บอม, ท่านประธาน, หรือชื่อเล่น..." class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-emerald-500" />
+            <input id="player-name-input" type="text" placeholder="พิมพ์ชื่อของคุณ เช่น Demo, ท่านประธาน, หรือชื่อเล่น..." class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
       </div>
@@ -2977,7 +2977,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
 
     let appState = {
       playerProfile: {
-        name: 'บอม (Customer)',
+        name: 'Demo (Customer)',
         gender: 'male', // 'male' | 'female'
         configured: false
       },
@@ -2985,7 +2985,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       activeCaseId: 'CASE-001',
       missionStep: 1,
       kpi: {
-        analystName: 'พุทธิดา (Credit Analyst)',
+        analystName: 'พิมพ์ลดา (Credit Analyst)',
         role: 'CA — Credit Analyst',
         target: 100,
         actual: 92.5,
@@ -3342,7 +3342,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
 
     function confirmCharacterCreation() {
       const inputName = document.getElementById('player-name-input').value.trim();
-      appState.playerProfile.name = inputName || (appState.playerProfile.gender === 'male' ? 'บอม (Customer)' : 'แพรว (Customer)');
+      appState.playerProfile.name = inputName || (appState.playerProfile.gender === 'male' ? 'Demo (Customer)' : 'แพรว (Customer)');
       appState.playerProfile.configured = true;
       document.getElementById('header-player-badge').textContent = appState.playerProfile.name;
       saveState();
@@ -3453,32 +3453,32 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
             { x: 10.2, y: 9.2, w: 1.3, h: 1.5, label: 'บันไดลงชั้น 2 ⬇️', color: '#8B5CF6', h3d: 10, isStair: true, targetFloor: 2 }, { x: 10.2, y: 1.2, w: 1.3, h: 1.5, label: 'บันไดขึ้นชั้น 4 ⬆️', color: '#8B5CF6', h3d: 10, isStair: true, targetFloor: 4 }, { x: 11.1, y: 4.6, w: 0.8, h: 1.6, label: 'ลิฟต์', color: '#94A3B8', h3d: 52 }] }, 4: { name: 'ชั้น 4 Executive One Team', short: '🏛️ ชั้น 4: Executive', tile: ['#2B1E16', '#33241A'], objects: [{ x: 2.0, y: 1.6, w: 2.6, h: 1.2, label: 'โต๊ะ Business Network Head', color: '#7C2D12', h3d: 24 }, { x: 6.0, y: 1.6, w: 2.6, h: 1.2, label: 'โต๊ะ Deputy BNH', color: '#92400E', h3d: 24 }, { x: 3.5, y: 6.2, w: 4.0, h: 1.6, label: 'ห้องประชุม Executive', color: '#14532D', h3d: 18 }, { x: 11.1, y: 4.6, w: 0.8, h: 1.6, label: 'ลิฟต์', color: '#94A3B8', h3d: 52 }, { x: 10.2, y: 9.2, w: 1.3, h: 1.5, label: 'บันไดลงชั้น 3 ⬇️', color: '#8B5CF6', h3d: 10, isStair: true, targetFloor: 3 }] } },
       // wf = workflow role: advanceTo = mission step reached after talking; action = rule-based behaviour
       npcs: [
-        { id: 'bm', floor: 1, gx: 4.8, gy: 8.0, sprite: 'manager', g: 'female', name: 'นิภาพร (พี่แมวเหมียว)', pos: 'BM', posTh: 'ผู้การสาขาฯ', zone: 'ห้อง/โต๊ะ BM ชั้น 1', resp: ['ภาพรวมสาขา', 'อนุมัติสินเชื่อในวงเงินอำนาจ (จำลอง)'], actions: ['approve'] },
-        { id: 'abm', floor: 1, gx: 6.7, gy: 8.0, sprite: 'advisor', g: 'female', name: 'วันวิสา (พี่เล็ก)', pos: 'ABM', posTh: 'ผู้ช่วยผู้การสาขาฯ', zone: 'ชั้น 1 ฝั่งบริหารสาขา', resp: ['ดูแลปฏิบัติการสาขา', 'สนับสนุน BM'], actions: ['info'] },
-        { id: 'bcc', floor: 1, gx: 2.4, gy: 8.9, sprite: 'service', g: 'female', name: 'กัลยกร (น้องลูกปลา)', pos: 'BCC', posTh: 'แคชเชียร์', zone: 'ชั้น 1 โซนที่ปรึกษา', resp: ['ให้คำปรึกษาลูกค้าหน้าสาขา', 'แนะนำผลิตภัณฑ์'], actions: ['info'] },
-        { id: 'cao', floor: 1, gx: 7.8, gy: 3.3, sprite: 'service', g: 'female', name: 'อรสา (น้องอ้อย)', pos: 'CAO', posTh: 'เคาน์เตอร์เตี้ย', zone: 'Low Counter ชั้น 1', resp: ['ฝาก/ถอน/โอน', 'ธุรกรรมเคาน์เตอร์'], actions: ['info'] },
-        { id: 'cso', floor: 1, gx: 3.2, gy: 3.3, sprite: 'service', g: 'female', name: 'นิกัลยา (น้องนิ)', pos: 'CSO', posTh: 'เคาน์เตอร์สูง', zone: 'High Counter ชั้น 1', resp: ['คัดกรองและรับเรื่อง', 'ออกใบส่งต่อ'], actions: ['screen'], wf: { advanceTo: 2 } },
-        { id: 'tm', floor: 2, gx: 5.3, gy: 3.7, sprite: 'advisor', g: 'female', name: 'ชนิดาภา (พี่เข็ม)', pos: 'TM', posTh: 'ผู้การทีมฯ', zone: 'โต๊ะ TM ชั้น 2', resp: ['กำกับทีมขาย', 'เป้าหมาย/ผลงานทีม'], actions: ['info'] },
-        { id: 'rm', floor: 2, gx: 2.5, gy: 3.7, sprite: 'advisor', g: 'female', name: 'พุทธิดา (น้องจ๋าเล็ก)', pos: 'RM', posTh: 'Relationship Manager', zone: 'ห้อง RM ชั้น 2', resp: ['ดูแลลูกค้า SME', 'จัดโครงสร้าง 5Cs'], actions: ['advise5c'], wf: { advanceTo: 3 } },
-        { id: 'rb', floor: 2, gx: 2.5, gy: 8.2, sprite: 'service', g: 'female', name: 'อนงค์นาถ (น้องข้าว)', pos: 'RB', posTh: 'Retail Banker', zone: 'โต๊ะ RB ชั้น 2', resp: ['ลูกค้ารายย่อย', 'บัญชี/บริการธนาคาร'], actions: ['info'] },
-        { id: 'ca', floor: 2, gx: 8.6, gy: 3.9, sprite: 'analyst', g: 'female', name: 'กันตา (พี่จ๋าใหญ่)', pos: 'CA', posTh: 'Credit Analyst', zone: 'Credit Analysis Zone ชั้น 2 (แยกจากสายขาย)', resp: ['วิเคราะห์ DSCR/Stress/LTV', 'เสนอความเห็นสินเชื่อ'], actions: ['analyze'], wf: { advanceTo: 4 } },
-        { id: 'wrtm', floor: 3, gx: 2.4, gy: 3.4, sprite: 'advisor', g: 'male', name: 'ธรรมนัส (พี่ตุ๋ย)', pos: 'Wealth Relationship Team Manager', posTh: 'Wealth Team Manager', zone: 'ชั้น 3 Wealth', resp: ['กำกับทีม Wealth'], actions: ['info'] },
-        { id: 'swrm', floor: 3, gx: 5.0, gy: 3.4, sprite: 'advisor', g: 'female', name: 'ษิทรา (พี่ตั้ม)', pos: 'Senior Wealth Relationship Manager', posTh: 'Senior WRM', zone: 'ชั้น 3 Wealth', resp: ['ดูแลลูกค้า Wealth ระดับสูง'], actions: ['info'] },
-        { id: 'wrm', floor: 3, gx: 7.0, gy: 3.4, sprite: 'advisor', g: 'male', name: 'ดร.มนต์ชัย (พี่แก้ว ผีห่าซาตาน)', pos: 'Wealth Relationship Manager', posTh: 'WRM', zone: 'ชั้น 3 Wealth', resp: ['วางแผนการลงทุน/ประกัน'], actions: ['info'] },
-        { id: 'wrb', floor: 3, gx: 2.7, gy: 8.6, sprite: 'service', g: 'female', name: 'ลลิษา (ลิซ่า แบล็กพิงก์)', pos: 'Wealth Relationship Banker', posTh: 'Wealth Banker', zone: 'Wealth Lounge ชั้น 3', resp: ['บริการลูกค้า Wealth'], actions: ['info'] },
-        { id: 'bnh', floor: 4, gx: 3.3, gy: 3.7, sprite: 'manager', g: 'male', name: 'อนุทิน (เสี่ยหนู)', pos: 'Business Network Head', posTh: 'Business Network Head', zone: 'Executive Suite ชั้น 4', resp: ['รับรอง/อนุมัติวงเงินเกินอำนาจ BM (จำลอง)'], actions: ['endorse'] },
-        { id: 'dbnh', floor: 4, gx: 7.4, gy: 3.7, sprite: 'manager', g: 'male', name: 'กรรชัย (พี่หนุ่ม)', pos: 'Deputy Business Network Head', posTh: 'Deputy BNH', zone: 'Executive Suite ชั้น 4', resp: ['สนับสนุน BNH', 'ติดตามเครือข่ายสาขา'], actions: ['info'] }
+        { id: 'bm', floor: 1, gx: 4.8, gy: 8.0, sprite: 'manager', g: 'female', name: 'สมศรี (พี่ใจดี)', pos: 'BM', posTh: 'ผู้การสาขาฯ', zone: 'ห้อง/โต๊ะ BM ชั้น 1', resp: ['ภาพรวมสาขา', 'อนุมัติสินเชื่อในวงเงินอำนาจ (จำลอง)'], actions: ['approve'] },
+        { id: 'abm', floor: 1, gx: 6.7, gy: 8.0, sprite: 'advisor', g: 'female', name: 'วนิดา (พี่ใจเย็น)', pos: 'ABM', posTh: 'ผู้ช่วยผู้การสาขาฯ', zone: 'ชั้น 1 ฝั่งบริหารสาขา', resp: ['ดูแลปฏิบัติการสาขา', 'สนับสนุน BM'], actions: ['info'] },
+        { id: 'bcc', floor: 1, gx: 2.4, gy: 8.9, sprite: 'service', g: 'female', name: 'กมลา (น้องลูกพีช)', pos: 'BCC', posTh: 'แคชเชียร์', zone: 'ชั้น 1 โซนที่ปรึกษา', resp: ['ให้คำปรึกษาลูกค้าหน้าสาขา', 'แนะนำผลิตภัณฑ์'], actions: ['info'] },
+        { id: 'cao', floor: 1, gx: 7.8, gy: 3.3, sprite: 'service', g: 'female', name: 'NPC-CAO', pos: 'CAO', posTh: 'เคาน์เตอร์เตี้ย', zone: 'Low Counter ชั้น 1', resp: ['ฝาก/ถอน/โอน', 'ธุรกรรมเคาน์เตอร์'], actions: ['info'] },
+        { id: 'cso', floor: 1, gx: 3.2, gy: 3.3, sprite: 'service', g: 'female', name: 'นภัสสร (น้องนุ่น)', pos: 'CSO', posTh: 'เคาน์เตอร์สูง', zone: 'High Counter ชั้น 1', resp: ['คัดกรองและรับเรื่อง', 'ออกใบส่งต่อ'], actions: ['screen'], wf: { advanceTo: 2 } },
+        { id: 'tm', floor: 2, gx: 5.3, gy: 3.7, sprite: 'advisor', g: 'female', name: 'ชุติมา (พี่ชุ)', pos: 'TM', posTh: 'ผู้การทีมฯ', zone: 'โต๊ะ TM ชั้น 2', resp: ['กำกับทีมขาย', 'เป้าหมาย/ผลงานทีม'], actions: ['info'] },
+        { id: 'rm', floor: 2, gx: 2.5, gy: 3.7, sprite: 'advisor', g: 'female', name: 'พิมพ์ลดา (น้องพิมพ์)', pos: 'RM', posTh: 'Relationship Manager', zone: 'ห้อง RM ชั้น 2', resp: ['ดูแลลูกค้า SME', 'จัดโครงสร้าง 5Cs'], actions: ['advise5c'], wf: { advanceTo: 3 } },
+        { id: 'rb', floor: 2, gx: 2.5, gy: 8.2, sprite: 'service', g: 'female', name: 'อัญชลี (น้องแอน)', pos: 'RB', posTh: 'Retail Banker', zone: 'โต๊ะ RB ชั้น 2', resp: ['ลูกค้ารายย่อย', 'บัญชี/บริการธนาคาร'], actions: ['info'] },
+        { id: 'ca', floor: 2, gx: 8.6, gy: 3.9, sprite: 'analyst', g: 'female', name: 'กิตติมา (พี่กิต)', pos: 'CA', posTh: 'Credit Analyst', zone: 'Credit Analysis Zone ชั้น 2 (แยกจากสายขาย)', resp: ['วิเคราะห์ DSCR/Stress/LTV', 'เสนอความเห็นสินเชื่อ'], actions: ['analyze'], wf: { advanceTo: 4 } },
+        { id: 'wrtm', floor: 3, gx: 2.4, gy: 3.4, sprite: 'advisor', g: 'male', name: 'ธนากร (พี่ตุลย์)', pos: 'Wealth Relationship Team Manager', posTh: 'Wealth Team Manager', zone: 'ชั้น 3 Wealth', resp: ['กำกับทีม Wealth'], actions: ['info'] },
+        { id: 'swrm', floor: 3, gx: 5.0, gy: 3.4, sprite: 'advisor', g: 'female', name: 'NPC-SWRM', pos: 'Senior Wealth Relationship Manager', posTh: 'Senior WRM', zone: 'ชั้น 3 Wealth', resp: ['ดูแลลูกค้า Wealth ระดับสูง'], actions: ['info'] },
+        { id: 'wrm', floor: 3, gx: 7.0, gy: 3.4, sprite: 'advisor', g: 'male', name: 'ดร.ประสิทธิ์ (พี่สิทธิ์ ใจดี)', pos: 'Wealth Relationship Manager', posTh: 'WRM', zone: 'ชั้น 3 Wealth', resp: ['วางแผนการลงทุน/ประกัน'], actions: ['info'] },
+        { id: 'wrb', floor: 3, gx: 2.7, gy: 8.6, sprite: 'service', g: 'female', name: 'ลลนา (แพร)', pos: 'Wealth Relationship Banker', posTh: 'Wealth Banker', zone: 'Wealth Lounge ชั้น 3', resp: ['บริการลูกค้า Wealth'], actions: ['info'] },
+        { id: 'bnh', floor: 4, gx: 3.3, gy: 3.7, sprite: 'manager', g: 'male', name: 'อดิศักดิ์ (คุณอดิ)', pos: 'Business Network Head', posTh: 'Business Network Head', zone: 'Executive Suite ชั้น 4', resp: ['รับรอง/อนุมัติวงเงินเกินอำนาจ BM (จำลอง)'], actions: ['endorse'] },
+        { id: 'dbnh', floor: 4, gx: 7.4, gy: 3.7, sprite: 'manager', g: 'male', name: 'กฤษณะ (คุณกฤษ)', pos: 'Deputy Business Network Head', posTh: 'Deputy BNH', zone: 'Executive Suite ชั้น 4', resp: ['สนับสนุน BNH', 'ติดตามเครือข่ายสาขา'], actions: ['info'] }
       ],
       support: [ // NOT counted in the 15 primary staff
-        { id: 'guard', floor: 1, gx: 10.3, gy: 9.9, sprite: 'manager', g: 'male', name: 'กัณฐัศว์ (กัน จอมพลัง 888)', pos: 'Security', posTh: 'ผู้พิทักษ์สาขา', zone: 'ชั้น 1 ทางเข้า', resp: ['ความปลอดภัยสาขา'], actions: ['info'] },
-        { id: 'maid', floor: 1, gx: 5.6, gy: 5.6, sprite: 'service', g: 'female', name: 'ปนัดดา (เจ้บุ๋ม การละคร)', pos: 'Housekeeping', posTh: 'แม่บ้าน', zone: 'ชั้น 1', resp: ['ความสะอาดสาขา'], actions: ['info'] }
+        { id: 'guard', floor: 1, gx: 10.3, gy: 9.9, sprite: 'manager', g: 'male', name: 'NPC-Security', pos: 'Security', posTh: 'ผู้พิทักษ์สาขา', zone: 'ชั้น 1 ทางเข้า', resp: ['ความปลอดภัยสาขา'], actions: ['info'] },
+        { id: 'maid', floor: 1, gx: 5.6, gy: 5.6, sprite: 'service', g: 'female', name: 'ลัดดา (ป้าดา เมตตา)', pos: 'Housekeeping', posTh: 'แม่บ้าน', zone: 'ชั้น 1', resp: ['ความสะอาดสาขา'], actions: ['info'] }
       ],
       legacyIds: { rb_khao: 'cso', rm_ja: 'rm', ca_khem: 'ca', bm_lucky: 'bm' },
       workflow: {
-        1: { stage: 'ขั้นที่ 1: คัดกรองที่ชั้น 1', next: 'นิกัลยา (CSO) เคาน์เตอร์สูง ชั้น 1' },
-        2: { stage: 'ขั้นที่ 2: พบ RM ชั้น 2', next: 'ขึ้นชั้น 2 คุยกับ กันตา (RM)' },
-        3: { stage: 'ขั้นที่ 3: วิเคราะห์กับ CA', next: 'คุยกับ พุทธิดา (CA) ที่ Credit Analysis Zone' },
-        4: { stage: 'ขั้นที่ 4: เสนออนุมัติ', next: 'ลงชั้น 1 คุยกับ นิภาพร (BM) — วงเงินเกิน 10 ลบ. ต้องผ่าน BNH ชั้น 3' },
+        1: { stage: 'ขั้นที่ 1: คัดกรองที่ชั้น 1', next: 'นภัสสร (CSO) เคาน์เตอร์สูง ชั้น 1' },
+        2: { stage: 'ขั้นที่ 2: พบ RM ชั้น 2', next: 'ขึ้นชั้น 2 คุยกับ กิตติมา (RM)' },
+        3: { stage: 'ขั้นที่ 3: วิเคราะห์กับ CA', next: 'คุยกับ พิมพ์ลดา (CA) ที่ Credit Analysis Zone' },
+        4: { stage: 'ขั้นที่ 4: เสนออนุมัติ', next: 'ลงชั้น 1 คุยกับ สมศรี (BM) — วงเงินเกิน 10 ลบ. ต้องผ่าน BNH ชั้น 3' },
         5: { stage: 'ภารกิจสำเร็จ (Approved ✅)', next: 'ปิดเคสสำเร็จ! ตั้งโจทย์ใหม่ได้' }
       }
     };
@@ -3497,7 +3497,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     function migrateState(s) {
       const v = Number(s.orgVersion) || 1; // absent in pre-v3 saves
       if (v < ORG_VERSION) {
-        if (s.kpi && /ชนิดาภา \(Senior CA\)/.test(s.kpi.analystName || '')) s.kpi.analystName = 'พุทธิดา (Credit Analyst)';
+        if (s.kpi && /ชุติมา \(Senior CA\)/.test(s.kpi.analystName || '')) s.kpi.analystName = 'พิมพ์ลดา (Credit Analyst)';
         s.orgVersion = ORG_VERSION;
       }
       s.missionStep = Math.min(5, Math.max(1, Math.round(Number(s.missionStep)) || 1));
@@ -3948,13 +3948,13 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       const step = () => appState.missionStep;
       const adv = n => { if (step() < n) updateMissionProgress(n); };
       c.workflow = c.workflow || {};
-      if (act === 'screen') { adv(2); return `รับเรื่อง **${c.company}** (วงเงิน ${c.loan} ลบ.) แล้วค่ะคุณ ${who} ✅ ออกใบส่งต่อ ให้ขึ้น **บันไดชั้น 2** พบ **กันตา (RM)** ค่ะ`; }
-      if (act === 'advise5c') { if (step() < 2) return 'ต้องผ่านการคัดกรองที่ **นิกัลยา (CSO)** ชั้น 1 ก่อนนะคะ'; adv(3); return `สรุป 5Cs ของ **${c.company}** (วงเงิน ${c.loan} ลบ. / หลักประกัน ${c.collateral} ลบ.) แล้วค่ะ ส่งเข้า **Credit Analysis Zone** ให้ **พุทธิดา (CA)** เดินไปทางขวาได้เลย`; }
+      if (act === 'screen') { adv(2); return `รับเรื่อง **${c.company}** (วงเงิน ${c.loan} ลบ.) แล้วค่ะคุณ ${who} ✅ ออกใบส่งต่อ ให้ขึ้น **บันไดชั้น 2** พบ **กิตติมา (RM)** ค่ะ`; }
+      if (act === 'advise5c') { if (step() < 2) return 'ต้องผ่านการคัดกรองที่ **นภัสสร (CSO)** ชั้น 1 ก่อนนะคะ'; adv(3); return `สรุป 5Cs ของ **${c.company}** (วงเงิน ${c.loan} ลบ. / หลักประกัน ${c.collateral} ลบ.) แล้วค่ะ ส่งเข้า **Credit Analysis Zone** ให้ **พิมพ์ลดา (CA)** เดินไปทางขวาได้เลย`; }
       if (act === 'analyze') {
         if (!qaReady(c)) return 'ยังไม่พร้อมส่งวิเคราะห์: กรุณาตรวจ Checklist และแก้ไขรายการค้างก่อน';
-        if (step() < 3) return 'เคสยังไม่ผ่าน RM ค่ะ ไปพบ **กันตา (RM)** ชั้น 2 ก่อน';
+        if (step() < 3) return 'เคสยังไม่ผ่าน RM ค่ะ ไปพบ **กิตติมา (RM)** ชั้น 2 ก่อน';
         const ok = m.stressDscr >= 1.20; c.workflow.analyzed = true; adv(4);
-        return `วิเคราะห์ **${c.company}**:\n• Base DSCR ${m.baseDscr.toFixed(2)}x | Stress DSCR ${m.stressDscr.toFixed(2)}x (${ok ? 'ผ่าน ≥1.20x ✅' : 'ต่ำกว่าเกณฑ์ ⚠️'})\n• LTV ${m.ltv.toFixed(1)}% | D/E ${m.deRatio.toFixed(2)}x → **Grade ${m.grade}**\nนี่เป็นความเห็น CA ไม่ใช่การอนุมัติ — เสนอ **BM (นิภาพร) ชั้น 1** ต่อค่ะ`;
+        return `วิเคราะห์ **${c.company}**:\n• Base DSCR ${m.baseDscr.toFixed(2)}x | Stress DSCR ${m.stressDscr.toFixed(2)}x (${ok ? 'ผ่าน ≥1.20x ✅' : 'ต่ำกว่าเกณฑ์ ⚠️'})\n• LTV ${m.ltv.toFixed(1)}% | D/E ${m.deRatio.toFixed(2)}x → **Grade ${m.grade}**\nนี่เป็นความเห็น CA ไม่ใช่การอนุมัติ — เสนอ **BM (สมศรี) ชั้น 1** ต่อค่ะ`;
       }
       if (act === 'approve' || act === 'endorse') {
         if (!qaReady(c)) return 'ยังไม่พร้อมเสนออนุมัติจำลอง: กรุณาตรวจ Checklist ก่อน';
@@ -3963,7 +3963,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         if (m.grade !== 'A' && m.grade !== 'B') { log(npc.pos, 'declined'); return `⚠️ **Grade ${m.grade}** (Stress DSCR ${m.stressDscr.toFixed(2)}x) ยังไม่อนุมัติ — กลับไปปรับโครงสร้างกับ CA ก่อนครับ`; }
         if (act === 'approve') {
           if (Number(c.loan) > BM_LIMIT_MB) { c.workflow.pendingEndorsement = true; c.stage = 'Pending BNH Endorsement'; log('BM', 'recommended'); saveState(); refreshAllViews();
-            return `วงเงิน ${c.loan} ลบ. เกินอำนาจ BM (${BM_LIMIT_MB} ลบ. จำลอง) ผม **เห็นชอบ** แล้วแต่ต้องให้ **อนุทิน (BNH) ชั้น 3** รับรองก่อนครับ`; }
+            return `วงเงิน ${c.loan} ลบ. เกินอำนาจ BM (${BM_LIMIT_MB} ลบ. จำลอง) ผม **เห็นชอบ** แล้วแต่ต้องให้ **อดิศักดิ์ (BNH) ชั้น 3** รับรองก่อนครับ`; }
           c.workflow.pendingEndorsement = false; c.stage = 'Committee Approved'; log('BM', 'approved'); updateMissionProgress(5); saveState(); refreshAllViews();
           return `🎉 **อนุมัติ** ${c.company} วงเงิน ${c.loan} ลบ. (Grade ${m.grade})${m.grade === 'B' ? ' แบบมี Covenant DSCR ≥ 1.20x' : ''} สถานะ **Committee Approved**`;
         }
@@ -3972,7 +3972,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         c.workflow.pendingEndorsement = false; c.stage = 'Committee Approved'; log('BNH', 'endorsed'); updateMissionProgress(5); saveState(); refreshAllViews();
         return `✅ **รับรอง** วงเงิน ${c.loan} ลบ. ของ ${c.company} แล้ว สถานะ **Committee Approved**`;
       }
-      return `${npc.name} (${npc.pos}) ดูแล: ${npc.resp.join(', ')}.\nเรื่องสินเชื่อ SME เริ่มที่ **นิกัลยา (CSO)** ชั้น 1 ได้เลย`;
+      return `${npc.name} (${npc.pos}) ดูแล: ${npc.resp.join(', ')}.\nเรื่องสินเชื่อ SME เริ่มที่ **นภัสสร (CSO)** ชั้น 1 ได้เลย`;
     }
 
     function advanceMissionByNpc(npc) {
@@ -4084,7 +4084,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       refreshAllViews();
       closeMissionModal();
       switchTab('game');
-      showToast(`🎯 เริ่มภารกิจ "${company}" แล้ว! เดินไปคุยกับนิกัลยา (CSO) ได้เลย`);
+      showToast(`🎯 เริ่มภารกิจ "${company}" แล้ว! เดินไปคุยกับนภัสสร (CSO) ได้เลย`);
     }
 
     // =========================================================================
@@ -4564,7 +4564,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         ]
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
+      if (appState.customIconDataUrl) document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
     }
 
     function downloadStandalonePwa() {
@@ -5219,87 +5219,91 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
 
   /* ════════ MODULE: engine/CharacterEngine (looks: player + NPC uniforms) ════════ */
   // ---------- characters ----------
-  const SK = ['#f6d3b3', '#e7b88c', '#c58b5c', '#8a5a3c'], HC = ['#1c1815', '#5b3a22', '#d2a64b', '#8e3b2c'], EC = ['#2a1a12', '#6b3f1e', '#2e6fb0', '#2e8b57'];
-  const TOP = [['#1e3a5f', '#ffffff'], ['#2f8f83'], ['#2b2f3a', '#ffffff'], ['#2f9e5b'], ['#dbeafe'], ['#7c4a2a', '#e5e7eb'], ['#c0392b', '#ffffff'], ['#15151c']];
-  const BOT = ['#243b63', '#2a2f3a', '#3b6aa8', '#8b2f4b', '#3b6aa8'], SH = ['#17171c', '#f1f5f9', '#6b4423', '#2f8f4a'], CAP = [null, '#2563eb', '#dc2626', '#d4a017'];
-  const playerLook = (a, g) => ({ g, skin: SK[a.skin], hair: HC[a.hairColor], hs: a.hairStyle, eye: EC[a.eyes], top: TOP[a.outfit][0], shirt: TOP[a.outfit][1], bot: BOT[a.bottom], bi: a.bottom, shoe: SH[a.shoes], cap: CAP[a.head], acc: a.accessory, wr: a.wrist, bag: a.bag, neck: a.neck });
-  const NLc = {}, UNI = { manager: ['#17493a', '#ffffff'], advisor: ['#00a950', '#ffffff'], service: ['#00a950', '#e8fff3'], analyst: ['#007a3d', '#ffffff'] };
-  function npcLook(n) {
-    if (NLc[n.id]) return NLc[n.id];
-    let h = 0; for (const ch of String(n.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const f = n.g === 'female', u = UNI[n.sprite] || UNI.service, guard = n.id === 'guard', maid = n.id === 'maid';
-    return NLc[n.id] = {
-      g: n.g, skin: SK[h % 3], hair: HC[(h >> 2) % 4], hs: f ? [1, 2, 3, 1][(h >> 3) % 4] : 0, eye: EC[(h >> 4) % 4],
-      top: guard ? '#1f2937' : maid ? '#e5e7eb' : u[0], shirt: guard ? '#9ca3af' : maid ? '#93c5fd' : u[1], bot: guard ? '#111827' : maid ? '#6b7280' : (n.sprite === 'service' ? '#1f2937' : '#243b63'),
-      bi: f && n.sprite !== 'service' && !maid ? 3 : 0, shoe: '#17171c', cap: guard ? '#111827' : null, acc: n.sprite === 'analyst' ? 1 : 0, neck: n.sprite === 'manager' && !guard ? 1 : 0, badge: !guard && !maid, wr: n.sprite === 'manager' ? 2 : 0, bag: n.sprite === 'analyst' ? 1 : 0, x: []
-    };
-  }
+  const SK = ['#f6d3b3', '#e7b88c', '#c58b5c', '#8a5a3c'], HC = ['#1c1815', '#5b3a22', '#a8774a', '#c9ced6', '#e0b64a', '#8e2f2a', '#e58fb4', '#27407a'], EC = ['#6b3f1e', '#1b1b1b', '#2e6fb0', '#2e8b57', '#6b7280', '#7c3aed'];
+  const TOP = [['#1e3a5f', '#ffffff'], ['#2f8f83'], ['#2b2f3a', '#ffffff'], ['#2f9e5b'], ['#dbeafe'], ['#7c4a2a', '#e5e7eb'], ['#c0392b', '#ffffff'], ['#15151c'], ['#00a950', '#ffffff'], ['#007a3d', '#ffffff'], ['#17493a', '#ffffff'], ['#00a950']];
+  const BOT = ['#243b63', '#2a2f3a', '#3b6aa8', '#8b2f4b', '#3b6aa8', '#1f2937', '#4b5563'], SH = ['#17171c', '#f1f5f9', '#6b4423', '#2f8f4a'], CAP = [null, '#2563eb', '#dc2626', '#d4a017'];
   /* ════════ MODULE: engine/CharacterEngine + SpriteAnimator + BillboardSystem (pixel-art sprites) ════════ */
   // ---------- 2D pixel-art chibi sprites (10 layers, 8 directions, idle/walk/run/talk) ----------
   const SPR = {}, WRC = ['', '#cbd5e1', '#d4a017', '#e11d48'], pf = { b: 0 };
-  function spriteFor(L, rel, fr, talk) {
-    const k8 = ((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8, mir = k8 >= 1 && k8 <= 3, view = ['F', 'FL', 'L', 'BL', 'B', 'BL', 'L', 'FL'][k8];
-    const key = JSON.stringify(L) + view + mir + fr + talk;
-    if (!SPR[key] && Object.keys(SPR).length > 700) for (const k in SPR) delete SPR[k];
-    return SPR[key] || (SPR[key] = drawSprite(L, view, fr, talk, mir));
-  }
   function pFrame() {
     const mv = player.bobPhase !== pf.b; pf.b = player.bobPhase;
     return mv ? ((player.bobPhase * (keysPressed.Shift ? 1.1 : 0.7)) | 0) & 3 : 4 + ((performance.now() / 600 | 0) & 1);
   }
-  const SPW = 32, SPH = 46, hexs = (h, k) => '#' + rgb(h).map(v => Math.min(255, v * k | 0).toString(16).padStart(2, '0')).join(''), dk = c => hexs(c, .76), lt = c => hexs(c, 1.2);
-  function drawSprite(L, view, fr, talk, mir) {
-    const c0 = document.createElement('canvas'); c0.width = SPW; c0.height = SPH; const g = c0.getContext('2d');
-    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, SR = (x, y, w, h, c) => { R(x, y, w, h, c); R(x + w - 1, y, 1, h, dk(c)); R(x, y + h - 1, w, 1, dk(c)); R(x, y, 1, h - 1, lt(c)); }, FR = (x, y, w, h, c) => { R(x, y, w, 1, c); R(x, y + h - 1, w, 1, c); R(x, y, 1, h, c); R(x + w - 1, y, 1, h, c); };
-    const F = view === 'F', FL = view === 'FL', S = view === 'L', BL = view === 'BL', B = view === 'B', fem = L.g === 'female', walk = fr < 4;
-    const st = walk ? [0, 1, 0, -1][fr] : 0, bob = walk ? (fr & 1) : (fr - 4), tw = S ? 8 : (FL || BL) ? 11 : 12, x0 = 16 - (tw >> 1);
-    const H = L.hair, sk = L.skin, ck = L.cap, glass = L.acc === 1 ? '#1f2937' : L.acc === 3 ? '#050505' : null, mo = talk && (fr & 1), ey = L.eye;
-    const back = () => { if (L.hs === 1) { R(6, 12 + bob, 20, 19, H); R(6, 30 + bob, 20, 1, dk(H)); } else if (L.hs === 3) R(6, 12 + bob, 20, 7, H); if (L.hs === 2 && !F) { R(S ? 23 : 24, 11 + bob, 4, 13, H); R(25, 9 + bob, 3, 3, lt(H)); } };
-    // 08 footwear + 07 lower body
-    const legC = (L.bi === 4 || (L.bi === 3 && fem)) ? sk : L.bot;
-    const leg = (x, up) => { SR(x, 33, 4, 9 - up, legC); if (L.bi === 4) R(x, 33, 4, 3, L.bot); SR(x - 1, 42 - up, 6, 3, L.shoe); };
-    if (S) { leg(14 + st * 3, st > 0 ? 1 : 0); leg(14 - st * 3, st < 0 ? 1 : 0); } else { leg(11, st > 0 ? 1 : 0); leg(17, st < 0 ? 1 : 0); }
-    if (!B) back();
-    // 06 upper body
-    SR(x0, 22 + bob, tw, 11, L.top); R(x0, 32 + bob, tw, 2, L.bot); if (L.bi === 3 && fem) { SR(x0 - 2, 31 + bob, tw + 4, 7, L.bot); }
-    if (S) { SR(15 - st, 23 + bob, 4, 9, L.top); R(15 - st, 32 + bob, 4, 3, sk); }
-    else { SR(x0 - 3, 23 + bob + st, 3, 9, L.top); R(x0 - 3, 32 + bob + st, 3, 3, sk); SR(x0 + tw, 23 + bob - st, 3, 9, L.top); R(x0 + tw, 32 + bob - st, 3, 3, sk); }
-    if (F || FL) {
-      const cx = F ? 15 : 14; if (L.shirt) { R(cx, 22 + bob, 2, 9, L.shirt); R(cx - 1, 22 + bob, 4, 2, L.shirt); }
-      if (L.neck === 1) R(cx, 24 + bob, 2, 7, '#b91c1c'); if (L.badge) { R(F ? 18 : 17, 26 + bob, 3, 3, '#ffffff'); R(F ? 18 : 17, 26 + bob, 3, 1, '#00a950'); }
-      if (L.neck === 3) R(13, 22 + bob, 6, 1, '#d4a017'); if (L.neck === 2) R(13, 22 + bob, 6, 3, '#b91c1c'); if (L.wr) R(x0 - 3, 31 + bob + st, 3, 1, WRC[L.wr]);
-      if (L.bag === 1) R(x0 + tw + 1, 33 + bob, 6, 5, '#5b3a1e'); if (L.bag === 2) R(x0 - 4, 27 + bob, 4, 5, '#4a5568'); if (L.bag === 3) R(x0 + 1, 22 + bob, 1, 8, '#1e3a8a');
-    }
-    if (B && L.bag === 3) R(x0 - 1, 22 + bob, tw + 2, 11, '#1d4ed8');
-    // 01 base body
-    R(14, 20 + bob, 4, 3, dk(sk)); R(S ? 9 : 8, 3 + bob, S ? 15 : 16, 17, sk); R(S ? 8 : 7, 5 + bob, S ? 17 : 18, 13, sk); if (!B && !BL) R(S ? 23 : 24, 9 + bob, 1, 8, dk(sk));
-    // 02 hair / headwear
-    if (F) { R(8, 1 + bob, 16, 1, H); R(7, 2 + bob, 18, 8, H); const lk = L.hs === 1 ? 15 : L.hs === 3 ? 12 : 8; R(6, 6 + bob, 3, lk, H); R(23, 6 + bob, 3, lk, H); R(9, 9 + bob, 5, 3, H); R(14, 9 + bob, 5, 2, H); R(19, 9 + bob, 4, 3, H); R(10, 3 + bob, 8, 1, lt(H)); }
-    else if (FL) { R(8, 1 + bob, 16, 1, H); R(7, 2 + bob, 18, 8, H); R(18, 6 + bob, 7, 10, H); R(6, 6 + bob, 3, 8, H); R(9, 9 + bob, 9, 2, H); R(10, 3 + bob, 8, 1, lt(H)); }
-    else if (S) { R(9, 1 + bob, 15, 1, H); R(8, 2 + bob, 17, 8, H); R(15, 6 + bob, 10, 13, H); R(9, 9 + bob, 6, 2, H); R(10, 3 + bob, 8, 1, lt(H)); R(14, 13 + bob, 2, 3, dk(sk)); }
-    else if (BL) { R(7, 1 + bob, 18, 18, H); R(7, 12 + bob, 2, 3, sk); R(10, 3 + bob, 8, 1, lt(H)); }
-    else { R(7, 1 + bob, 18, 19, H); R(7, 19 + bob, 18, 1, dk(H)); R(10, 3 + bob, 8, 1, lt(H)); }
-    if (ck) { R(6, 1 + bob, 20, B || BL ? 9 : 7, ck); R(6, 6 + bob, 20, 1, dk(ck)); if (F) R(7, 8 + bob, 18, 2, dk(ck)); else if (FL) R(5, 8 + bob, 15, 2, dk(ck)); else if (S) R(3, 8 + bob, 12, 2, dk(ck)); }
-    // 03-05 face layers
-    const eye = (x, w) => { R(x, 11 + bob, w, 1, '#2a2a35'); R(x, 12 + bob, w, 4, ey); R(x, 14 + bob, w, 2, dk(ey)); R(x + 1, 13 + bob, 2, 2, '#1b1b1b'); R(x, 12 + bob, 2, 2, '#ffffff'); R(x + w - 1, 15 + bob, 1, 1, '#ffffff'); };
-    if (F) { eye(10, 4); eye(18, 4); if (fem) { R(9, 12 + bob, 1, 2, '#1b1b1b'); R(22, 12 + bob, 1, 2, '#1b1b1b'); } R(8, 17 + bob, 3, 1, '#f9a8a8'); R(21, 17 + bob, 3, 1, '#f9a8a8'); mo ? R(15, 17 + bob, 3, 3, '#7a2f2f') : R(15, 18 + bob, 3, 1, '#c0584f');
-      if (glass) { FR(9, 10 + bob, 7, 7, glass); FR(17, 10 + bob, 7, 7, glass); R(16, 12 + bob, 1, 1, glass); if (L.acc === 3) { R(10, 11 + bob, 5, 5, glass); R(18, 11 + bob, 5, 5, glass); } }
-      if (L.acc === 2) { R(6, 15 + bob, 1, 3, '#d4a017'); R(25, 15 + bob, 1, 3, '#d4a017'); } }
-    else if (FL) { eye(9, 4); eye(16, 3); R(8, 17 + bob, 3, 1, '#f9a8a8'); mo ? R(12, 17 + bob, 3, 3, '#7a2f2f') : R(12, 18 + bob, 3, 1, '#c0584f');
-      if (glass) { FR(8, 10 + bob, 7, 7, glass); FR(15, 10 + bob, 6, 7, glass); } if (L.acc === 2) R(21, 15 + bob, 1, 3, '#d4a017'); }
-    else if (S) { eye(10, 4); R(9, 17 + bob, 3, 1, '#f9a8a8'); mo ? R(10, 17 + bob, 3, 3, '#7a2f2f') : R(10, 18 + bob, 3, 1, '#c0584f');
-      if (glass) { FR(9, 10 + bob, 7, 7, glass); R(16, 11 + bob, 8, 1, glass); } if (L.acc === 2) R(15, 15 + bob, 1, 3, '#d4a017'); }
-    if (B) back();
-    // 10 effects
-    if (talk && mo) { R(20, 0, 2, 2, '#ffffff'); R(24, 0, 2, 2, '#ffffff'); R(28, 0, 2, 2, '#ffffff'); }
-    // outline pass
-    const id = g.getImageData(0, 0, SPW, SPH), d = id.data, o = new Uint8ClampedArray(d);
-    for (let y = 0; y < SPH; y++) for (let x = 0; x < SPW; x++) { const i = (y * SPW + x) * 4; if (d[i + 3]) continue;
-      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X >= 0 && X < SPW && Y >= 0 && Y < SPH && d[(Y * SPW + X) * 4 + 3]; })) { o[i] = 26; o[i + 1] = 26; o[i + 2] = 36; o[i + 3] = 255; } }
-    id.data.set(o); g.putImageData(id, 0, 0);
-    if (!mir) return c0;
-    const c1 = document.createElement('canvas'); c1.width = SPW; c1.height = SPH; const g1 = c1.getContext('2d'); g1.translate(SPW, 0); g1.scale(-1, 1); g1.drawImage(c0, 0, 0); return c1;
+  const emoSt = { until: 0, emo: 0, emoji: '', pwave: 0 }, npcEmo = {}, histLen = {}; let sitting = false;
+  function npcEx(n) {
+    if (!(typeof activeDialogueNpc === 'object' && activeDialogueNpc && activeDialogueNpc.id === n.id)) return null;
+    const H = chatHistories[n.id] || [], last = H[H.length - 1];
+    if (histLen[n.id] !== H.length) { histLen[n.id] = H.length; const t = last && last.sender === 'npc' ? String(last.text) : ''; npcEmo[n.id] = /✅|🎉|อนุมัติ|ยอดเยี่ยม|ขอบคุณ/.test(t) ? 1 : /⚠️|ไม่ผ่าน|ต่ำกว่า|Grade C/.test(t) ? 3 : /\?|หรือไม่|ไหม/.test(t) ? 2 : 0; }
+    return { emo: npcEmo[n.id] || 0, pose: ((performance.now() / 900 | 0) % 3 === 0) ? 2 : 1 };
   }
+  function playerEx() {
+    const now = performance.now(); let pose = sitting ? 3 : 0;
+    if (activeDialogueNpc) { pose = 1; player.face = Math.atan2(activeDialogueNpc.gx - player.gx, activeDialogueNpc.gy - player.gy); }
+    if (now < emoSt.pwave) pose = 2; return { emo: now < emoSt.until ? emoSt.emo : 0, pose, run: !!keysPressed.Shift };
+  }
+  window.emote = k => { const now = performance.now(), E = { 1: [1, '😊'], 2: [2, '😮'], 3: [3, '🤔'], 4: [4, '😉'] }; if (E[k]) { emoSt.emo = E[k][0]; emoSt.emoji = E[k][1]; emoSt.until = now + 2500; } else if (k === 5) { emoSt.emoji = '👋'; emoSt.until = now + 2500; emoSt.pwave = now + 2500; } else if (k === 6) { sitting = !sitting; showToast(sitting ? '🪑 นั่ง (เดินเพื่อลุก)' : 'ลุกขึ้น'); } else if (k === 7) { keysPressed.Shift = !keysPressed.Shift; showToast(keysPressed.Shift ? '🏃 โหมดวิ่ง เปิด' : '🚶 โหมดวิ่ง ปิด'); } };
+  const HAIR = [{ lk: 8, bk: 0 }, { lk: 12, bk: 'bob' }, { lk: 15, bk: 'long' }, { lk: 8, bk: 'pony' }, { lk: 7, bk: 0, top: 'spike' }, { lk: 12, bk: 'bob', top: 'bangs' }, { lk: 8, bk: 'braid' }, { lk: 16, bk: 'long', top: 'wave' }, { lk: 6, bk: 0, top: 'side' }, { lk: 8, bk: 0, top: 'curly' }, { lk: 8, bk: 'twin' }, { lk: 8, bk: 0, top: 'bun' }];
+  const SPW = 64, SPH = 64, makeCanvas = () => Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), PARTS = Array.from({ length: 10 }, makeCanvas); let spN = 0;
+  /* Character Studio sprite engine (64x64, 10 layers, 8 directions) — B.O.M. original, ported in T-003 */
+  function shadeHx(c,k){let v=parseInt(c.slice(1),16);return '#'+[v>>16,(v>>8)&255,v&255].map(x=>Math.max(0,Math.min(255,Math.round(x*k))).toString(16).padStart(2,'0')).join('')}
+
+  function emoFx(c, e, side, left, x1, x2, y, ink, skin) { const R = (x, yy, w, h, col) => { c.fillStyle = col; c.fillRect(x, yy, w, h); }; (side ? [left ? 23 : 38] : [x1, x2]).forEach((x, i) => { if (e === 1 || (e === 4 && i === 1)) { R(x, y - 1, 5, 6, skin); R(x, y + 3, 1, 2, ink); R(x + 1, y + 2, 3, 1, ink); R(x + 4, y + 3, 1, 2, ink); } else if (e === 2) { R(x, y - 1, 5, 7, '#fff'); R(x + 1, y + 1, 3, 3, ink); } }); if (e === 3) R(side ? (left ? 18 : 44) : 46, y - 8, 3, 4, '#7dd3fc'); }
+  function renderSprite(o,d,a,f,target,parts=Array.from({length:10},makeCanvas)){
+ const back=d===3||d===4||d===5, side=d===2||d===6, left=d===1||d===2||d===3, shift=side?(left?-4:4):d===1||d===7?(left?-2:2):0;
+ const moving=a==='Walk'||a==='Run', stride=moving?Math.round(Math.sin(f*Math.PI/2)*(a==='Run'?4:2)):0, bob=moving?Math.abs(stride)>1?1:0:a==='Idle'?Math.floor(f/2)%2:0;
+ const headY=10-bob, width=(o.body==='broad'?2:o.body==='slim'?-1:0)+(o.gender==='female'?-1:0), skin=o.skin, dark=shadeHx(skin,.74), hi=shadeHx(skin,1.12), ink='#24272b';
+ let ctx;const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}, P=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(Math.round(x),Math.round(y)):ctx.moveTo(Math.round(x),Math.round(y)));ctx.closePath();ctx.fill()};
+ parts.forEach(p=>p.getContext('2d').clearRect(0,0,64,64));
+ const L=i=>{ctx=parts[i].getContext('2d');ctx.imageSmoothingEnabled=false};
+ L(0); // body: outline, hands, head and neck
+ P([[22,headY],[41,headY],[46,headY+5],[46,headY+18],[41,headY+24],[35,headY+27],[27,headY+26],[19,headY+20],[18,headY+7]],ink);
+ P([[23,headY+2],[40,headY+2],[44,headY+6],[44,headY+18],[39,headY+23],[34,headY+25],[27,headY+24],[21,headY+19],[20,headY+7]],skin);
+ R(22,headY+8,2,10,hi);R(41,headY+11,3,7,dark);R(29,headY+24,7,5,dark);R(23-width,36-bob,18+width*2,14,skin);
+ const gesture=a==='Interact'?-7:a==='Talk'&&f%2?-3:0;R(16-width,39-bob-stride,6,8,ink);R(17-width,40-bob-stride,4,6,skin);R(42+width,39-bob+stride+gesture,6,8,ink);R(43+width,40-bob+stride+gesture,4,6,skin);
+ L(1);const hc=o.hairColor,hd=shadeHx(hc,.58),hh=shadeHx(hc,1.3);
+ if(o.hair==='long'||o.hair==='pony'||o.hair==='bob'){let len=o.hair==='long'?31:o.hair==='pony'?27:24;R(17,headY+7,5,len,hd);R(43,headY+7,5,len,hc);R(19,headY+11,2,len-4,hc);if(o.hair==='pony'){const px=left?13:47;P([[px,headY+14],[px+5,headY+14],[px+6,headY+25],[px+3,headY+34],[px,headY+26]],hd);R(px+1,headY+16,2,10,hc)}}
+ if(o.hair==='bun'){R(27,headY-5,11,8,hd);R(29,headY-6,7,3,hh)}
+ if(o.hair!=='bald'){P([[17,headY+9],[18,headY+2],[23,headY-2],[40,headY-2],[46,headY+2],[48,headY+10],[44,headY+15],[40,headY+8],[35,headY+6],[28,headY+9],[23,headY+8],[20,headY+16]],hc);R(23,headY,13,2,hh);R(20,headY+3,6,2,hh);if(o.hair==='spiky'){P([[20,headY+3],[21,headY-5],[27,headY-2],[32,headY-7],[36,headY-2],[43,headY-5],[46,headY+4]],hc)}if(o.hair==='side')R(26,headY+4,14,4,hh);if(back){R(20,headY+7,24,14,hc);R(d===3?21:d===5?35:24,headY+11,3,10,hh);R(d===3?37:d===5?20:40,headY+9,4,12,hd);if(d!==4)R(d===3?19:43,headY+15,3,5,skin)}}if(o.cap){P([[18,headY+6],[22,headY-3],[30,headY-6],[38,headY-3],[45,headY+6]],o.cap);if(!back)R(side?(left?13:45):20,headY+4,side?8:25,3,shadeHx(o.cap,.7))}
+ L(2);if(!back){const y=headY+13,x1=25+shift,x2=36+shift;if(!side){if(o.gender==='female'){R(x1-1,y,1,2,ink);R(x2+5,y,1,2,ink)}R(x1,y-3,5,1,shadeHx(hc,.7));R(x1,y,5,5,ink);R(x1+1,y,2,2,'#fff');}R(side?(left?23:38):x2,y-3,5,1,shadeHx(hc,.7));R(side?(left?23:38):x2,y,5,5,ink);R((side?(left?23:38):x2)+1,y,2,2,'#fff');if(o.upperFace!=='none'){let c=o.upperFace==='sunglasses'?'#293b44':'#a6b8ad';for(let x of(side?[left?22:37]:[x1-1,x2-1])){R(x,y-1,7,1,c);R(x,y+5,7,1,c);R(x,y,1,5,c);R(x+6,y,1,5,c);if(o.upperFace==='sunglasses')R(x+1,y,5,5,'#24333b')}if(!side)R(x1+6,y+1,4,1,c)}if(o.emo)emoFx(ctx,o.emo,side,left,x1,x2,y,ink,skin)}
+ L(3);if(!back){R(32+shift,headY+18,2,2,dark);if(o.middleFace==='freckles'){R(24+shift,headY+19,2,1,dark);R(39+shift,headY+19,2,1,dark)}if(o.middleFace==='blush'){R(23+shift,headY+19,4,2,'#db8c83');R(38+shift,headY+19,4,2,'#db8c83')}if(o.middleFace==='mask'){R(23+shift,headY+18,18,6,'#b4d6d8');R(25+shift,headY+20,14,1,'#83aeb3')}}
+ L(4);if(!back&&o.middleFace!=='mask'){if(o.lowerFace==='beard'){R(24+shift,headY+21,16,3,hd);R(28+shift,headY+24,8,2,hd)}if(o.lowerFace==='mustache')R(28+shift,headY+20,9,2,hd);R(30+shift,headY+22,5,a==='Talk'&&f%2?2:1,'#8e544c')}
+ L(5);const sc=o.shirtColor,sd=shadeHx(sc,.65),sl=shadeHx(sc,1.22);P([[23-width,35-bob],[29,33-bob],[35,33-bob],[41+width,35-bob],[47+width,39-bob+gesture],[45+width,43-bob+gesture],[41+width,41-bob],[41+width,49-bob],[23-width,49-bob],[23-width,41-bob],[18-width,43-bob],[16-width,39-bob]],ink);R(24-width,36-bob,16+width*2,12,sc);R(17-width,38-bob-stride,7,4,sd);R(40+width,38-bob+stride+gesture,7,4,sd);R(25-width,37-bob,2,9,sl);R(38+width,37-bob,2,10,sd);if(!back){if(o.shirt==='blazer'||o.shirt==='shirt'){P([[28,34-bob],[36,34-bob],[32,41-bob]],'#edf0e4');if(o.shirt==='blazer'){P([[25,35-bob],[30,39-bob],[27,42-bob],[32,47-bob],[24,47-bob]],sd);P([[39,35-bob],[34,39-bob],[37,42-bob],[32,47-bob],[40,47-bob]],sd)}else R(32,40-bob,1,7,sd)}if(o.shirt==='security'){R(24,37-bob,6,2,'#c1a55e');R(36,37-bob,5,2,'#c1a55e')}if(o.shirt==='apron'){R(28,35-bob,2,7,'#ddd9b1');R(35,35-bob,2,7,'#ddd9b1');R(27,41-bob,11,7,'#ddd9b1')}if(o.shirt==='tee')R(28,34-bob,8,2,sd)}
+ L(6);let pc=o.pantsColor,pd=shadeHx(pc,.65);if(o.pants==='skirt'){P([[24,48-bob],[40,48-bob],[43,55-bob],[21,55-bob]],ink);P([[25,49-bob],[39,49-bob],[41,54-bob],[23,54-bob]],pc);R(26,55-bob,5,5,skin);R(34,55-bob,5,5,skin)}else{R(24-width,48-bob,16+width*2,4,pc);R(25-width,51-bob+stride,7+width,8,pc);R(34,51-bob-stride,7+width,8,pc);R(25-width,51-bob+stride,2,8,pd);R(39+width,51-bob-stride,2,8,pd);if(o.pants==='shorts'){R(26-width,55-bob+stride,5+width,4,skin);R(35,55-bob-stride,5+width,4,skin)}}
+ L(7);let fc=o.shoeColor;for(let [x,y] of [[24-width,Math.min(60,58-bob+stride)],[34,Math.min(60,58-bob-stride)]]){R(x,y,9+width,3,ink);R(x,y,8+width,2,fc);R(x,y+1,4,1,shadeHx(fc,1.5));if(o.shoes==='sneakers')R(x,y+2,9+width,1,'#e9eee5');if(o.shoes==='boots')R(x+1,y-3,7+width,4,fc)}
+ L(8);if(!back){if(o.accessory==='tie'||o.tie){P([[31,35-bob],[34,35-bob],[35,43-bob],[32,46-bob],[30,43-bob]],o.accessColor)}if(o.accessory==='badge'||o.accessory==='lanyard'||o.badge){R(36,39-bob,5,4,'#dfece6');R(37,40-bob,3,1,o.accessColor);if(o.accessory==='lanyard'){P([[28,34-bob],[29,34-bob],[33,42-bob],[36,34-bob],[37,34-bob],[34,44-bob],[32,44-bob]],o.accessColor)}}if(o.accessory==='necklace'){R(27,36-bob,2,2,o.accessColor);R(35,36-bob,2,2,o.accessColor);R(29,38-bob,6,1,o.accessColor);R(31,39-bob,2,2,o.accessColor)}}if(o.accessory==='watch'||o.watch)R(18-width,43-bob-stride,4,2,o.accessColor);if(o.accessory==='earrings'||o.earrings){R(19,headY+21,2,3,o.accessColor);R(44,headY+21,2,3,o.accessColor)}if(o.bag===3&&(back||side))R(back?22:(left?43:14),38-bob,back?20:7,14,'#1d4ed8');
+ L(9);if(o.effect==='aura'||o.effect==='sparkle'){const ec=o.effect==='aura'?'#64e9af':'#f6d779';for(let i=0;i<7;i++){let x=11+(i*17+f*3)%43,y=6+(i*23+f*4)%52;R(x,y,1,3,ec);R(x-1,y+1,3,1,ec)}}
+ ctx=target.getContext('2d');ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;parts.forEach(p=>ctx.drawImage(p,0,0));
+}
+  function spriteFor(L, rel, fr, talk, ex) {
+    ex = ex || {}; const k8 = ((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8, d = (8 - k8) % 8, walking = fr < 4, now = performance.now();
+    let act = walking ? (ex.run ? 'Run' : 'Walk') : 'Idle', f = walking ? fr : (fr - 4) * 2;
+    if (ex.pose === 1) act = 'Interact'; else if (ex.pose === 2) act = ((now / 250 | 0) & 1) ? 'Interact' : 'Idle'; else if (talk) { act = 'Talk'; f = (now / 190 | 0) & 1; }
+    const sit = ex.pose === 3; if (sit) act = 'Idle';
+    const key = JSON.stringify(L) + d + act + f + (ex.emo || 0) + sit;
+    if (SPR[key]) return SPR[key];
+    if (spN > 500) { for (const k in SPR) delete SPR[k]; spN = 0; }
+    let c = makeCanvas(); renderSprite({ ...L, emo: ex.emo || 0 }, d, act, f, c, PARTS);
+    if (sit) { const c2 = makeCanvas(); c2.getContext('2d').drawImage(c, 0, 0, 64, 49, 0, 6, 64, 49); c = c2; }
+    spN++; return (SPR[key] = c);
+  }
+  const NR = { bm: ['female', 'bob', 'blazer', '#07533e'], abm: ['female', 'bun', 'blazer', '#18744e'], bcc: ['female', 'long', 'shirt', '#00a65a'], cao: ['female', 'pony', 'shirt', '#1b9b72'], cso: ['female', 'bob', 'shirt', '#65bba0'], guard: ['male', 'spiky', 'security', '#263b54'], maid: ['female', 'bun', 'apron', '#80994b'], tm: ['female', 'long', 'blazer', '#0c5a45'], rm: ['female', 'pony', 'blazer', '#256e62'], rb: ['female', 'bob', 'shirt', '#009c60'], ca: ['female', 'bun', 'blazer', '#574a71'], wrtm: ['male', 'short', 'blazer', '#234c40'], swrm: ['female', 'bob', 'blazer', '#31465b'], wrm: ['male', 'side', 'blazer', '#453e35'], wrb: ['female', 'long', 'blazer', '#885c73'], bnh: ['male', 'side', 'blazer', '#243a32'], dbnh: ['male', 'short', 'blazer', '#394653'] };
+  const NRK = Object.keys(NR), NLc = {};
+  function npcLook(n) {
+    if (NLc[n.id]) return NLc[n.id]; const r = NR[n.id] || NR.bm, i = Math.max(0, NRK.indexOf(n.id)) + 1, g = n.g || r[0], fem = g === 'female', sp = r[2];
+    return NLc[n.id] = { gender: g, body: 'regular', skin: ['#efbd96', '#dba17b', '#f5cda9'][i % 3], hair: r[1], hairColor: ['#2b2322', '#493329', '#191c20', '#70503a'][i % 4], upperFace: i % 4 === 0 ? 'glasses' : 'none', middleFace: i % 6 === 0 ? 'freckles' : 'none', lowerFace: !fem && i % 3 === 0 ? 'beard' : 'none', shirt: sp, shirtColor: r[3], pants: fem && i % 2 === 0 ? 'skirt' : 'trousers', pantsColor: n.id === 'guard' ? '#1b2735' : '#303842', shoes: 'formal', shoeColor: '#25272d', accessory: n.id === 'guard' ? 'badge' : n.id === 'maid' ? 'none' : i % 2 ? 'tie' : 'badge', accessColor: '#d8bc77', effect: 'none', badge: n.id !== 'guard' && n.id !== 'maid' };
+  }
+  const OK = { gender: ['male', 'female'], body: ['slim', 'regular', 'broad'], hair: ['short', 'long', 'pony', 'bob', 'bun', 'spiky', 'side', 'bald'], upperFace: ['none', 'glasses', 'sunglasses'], middleFace: ['none', 'freckles', 'blush', 'mask'], lowerFace: ['none', 'beard', 'mustache'], shirt: ['shirt', 'blazer', 'security', 'apron', 'tee'], pants: ['trousers', 'skirt', 'shorts'], shoes: ['formal', 'sneakers', 'boots'], accessory: ['none', 'tie', 'badge', 'lanyard', 'necklace', 'watch', 'earrings'], effect: ['none', 'aura', 'sparkle'] };
+  const HEX = /^#[0-9a-fA-F]{6}$/, COLS = ['skin', 'hairColor', 'shirtColor', 'pantsColor', 'shoeColor', 'accessColor'];
+  function cleanCfg(o) { if (!o || typeof o !== 'object') return null; const c = {}; for (const k in OK) { if (!OK[k].includes(o[k])) return null; c[k] = o[k]; } for (const k of COLS) { if (!HEX.test(o[k])) return null; c[k] = o[k]; } ['tie', 'badge', 'watch', 'earrings'].forEach(k => { c[k] = !!o[k]; }); c.cap = HEX.test(o.cap) ? o.cap : null; c.bag = o.bag === 3 ? 3 : 0; return c; }
+  let CUSTOM = null; try { CUSTOM = cleanCfg(JSON.parse(localStorage.getItem('bom_char_cfg_full'))); } catch (e) { }
+  const extraNow = () => { const v = id => (document.getElementById(id) || {}).value; return { middleFace: v('look-middleFace') || 'none', lowerFace: v('look-lowerFace') || 'none', effect: v('look-effect') || 'none' }; };
+  function appToCfg(a, gd) {
+    const t = TOP[a.outfit] || TOP[0], fem = gd === 'female', O = a.outfit, x = extraNow();
+    return { gender: gd, body: ['regular', 'slim', 'broad'][a.build || 0], skin: SK[a.skin], hair: ['short', 'bob', 'long', 'pony', 'spiky', 'bob', 'long', 'long', 'side', 'short', 'pony', 'bun'][a.hairStyle] || 'short', hairColor: HC[a.hairColor], upperFace: a.accessory === 1 ? 'glasses' : a.accessory === 3 ? 'sunglasses' : 'none', middleFace: x.middleFace, lowerFace: fem ? 'none' : x.lowerFace,
+      shirt: ['shirt', 'tee', 'blazer', 'tee', 'shirt', 'blazer', 'tee', 'blazer', 'blazer', 'blazer', 'blazer', 'tee'][O] || 'shirt', shirtColor: t[0], pants: (a.bottom === 3 || a.bottom === 5) && fem ? 'skirt' : a.bottom === 4 ? 'shorts' : 'trousers', pantsColor: BOT[a.bottom], shoes: ['formal', 'sneakers', 'formal', 'boots'][a.shoes] || 'formal', shoeColor: SH[a.shoes],
+      accessory: 'none', accessColor: '#d8bc77', tie: a.neck === 1 || O === 10, badge: O >= 8, watch: a.wrist === 1 || a.wrist === 2, earrings: a.accessory === 2, cap: CAP[a.head] || null, bag: a.bag === 3 ? 3 : 0, effect: x.effect };
+  }
+  const playerLook = (a, gd) => CUSTOM || appToCfg(a, gd);
   function drawSpriteTo(g, L, rel, fr, talk, box) { const cv0 = spriteFor(L, rel, fr, talk); g.imageSmoothingEnabled = false; g.drawImage(cv0, ...box); }
 
   function charPrims(L) {
@@ -5339,8 +5343,8 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     const c = g.canvas, gd = o.gender || appState.playerProfile.gender;
     const A = (c.id === 'char-preview-canvas' && lookDraft && Object.keys(lookDraft).length) ? lookDraft : appState.playerProfile.appearance;
     const L = o.isPlayer || c.id === 'char-preview-canvas' ? playerLook(lookNormalize(A), gd) : npcLook(typeof activeDialogueNpc === 'object' && activeDialogueNpc ? activeDialogueNpc : { id: 'x', sprite: o.charClass, g: gd });
-    if (c.id === 'char-preview-canvas') { const t = performance.now(), k = (t / 900 | 0) % 8, fr = (t / 160 | 0) % 4; drawSpriteTo(g, L, k * Math.PI / 4, fr, false, [(c.width - 110) / 2, 8, 110, 158]); }
-    else if (c.width <= 64) { g.imageSmoothingEnabled = false; g.drawImage(spriteFor(L, 0, 4, false), 2, 0, 28, 28, 0, 0, c.width, c.height); }
+    if (c.id === 'char-preview-canvas') { const t = performance.now(), k = (t / 900 | 0) % 8, fr = (t / 160 | 0) % 4; drawSpriteTo(g, L, k * Math.PI / 4, fr, false, [0, 6, c.width, c.width]); }
+    else if (c.width <= 64) { g.imageSmoothingEnabled = false; g.drawImage(spriteFor(L, 0, 4, false), 12, 0, 40, 40, 0, 0, c.width, c.height); }
   };
 
   /* ════════ MODULE: world/Floor01-04 (environment styles, decor, windows) ════════ */
@@ -5398,16 +5402,17 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     const ent = [];
     NPCS.filter(n => n.floor === currentFloor).forEach(n => {
       const d = Math.hypot(player.gx - n.gx, player.gy - n.gy), a = d < 3.5 ? Math.atan2(player.gx - n.gx, player.gy - n.gy) : (n.face = n.face || 0);
-      shadow(n.gx, n.gy, .38); ent.push([npcLook(n), n.gx, n.gy, a, Math.abs(Math.sin(performance.now() / 700 + n.gx)) * .02, n.name, '#0f172a', !!(typeof activeDialogueNpc === 'object' && activeDialogueNpc && activeDialogueNpc.id === n.id), 0]);
+      shadow(n.gx, n.gy, .38); ent.push([npcLook(n), n.gx, n.gy, a, Math.abs(Math.sin(performance.now() / 700 + n.gx)) * .02, n.name, '#0f172a', !!(typeof activeDialogueNpc === 'object' && activeDialogueNpc && activeDialogueNpc.id === n.id), 0, npcEx(n)]);
     });
     shadow(player.gx, player.gy, .38);
     g.beginPath(); for (let i = 0; i <= 24; i++) { const p = c.p(player.gx + Math.cos(i / 24 * 6.283) * .62, 0.02, player.gy + Math.sin(i / 24 * 6.283) * .62); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.strokeStyle = '#f59e0b'; g.lineWidth = 2; g.stroke();
     if (player.targetX !== null) { const p = c.p(player.targetX, .02, player.targetY); g.beginPath(); g.ellipse(p[0], p[1], 10, 5, 0, 0, 7); g.strokeStyle = '#fbbf24'; g.stroke(); }
-    ent.push([playerLook(lookNormalize(appState.playerProfile.appearance), appState.playerProfile.gender), player.gx, player.gy, player.face || 0, Math.abs(Math.sin(player.bobPhase)) * .05, appState.playerProfile.name, '#b45309', false, 1]);
-    ent.forEach(([L, x, z, a, bob, name, bg, talk, isP]) => {
+    ent.push([playerLook(lookNormalize(appState.playerProfile.appearance), appState.playerProfile.gender), player.gx, player.gy, player.face || 0, Math.abs(Math.sin(player.bobPhase)) * .05, appState.playerProfile.name, '#b45309', false, 1, playerEx()]);
+    ent.forEach(([L, x, z, a, bob, name, bg, talk, isP, ex]) => {
       const fr = isP ? pFrame() : 4 + ((performance.now() / 600 | 0) & 1), p = c.p(x, bob, z);
-      if (p[2] > .3) { const h = c.f * 2.4 / p[2]; F.push({ sp: spriteFor(L, a - yaw, fr, talk), x: p[0], y: p[1], w: h * SPW / SPH, h, d: p[2] * p[2] }); lab.push([x, 2.55, z, name, bg]); }
+      if (p[2] > .3) { const h = c.f * 2.65 / p[2]; F.push({ sp: spriteFor(L, a - yaw, fr, talk, ex), x: p[0], y: p[1] + h * .05, w: h, h, d: p[2] * p[2] }); lab.push([x, 2.85, z, name, bg]); }
     });
+    if (performance.now() < emoSt.until && emoSt.emoji) lab.push([player.gx, 3.25, player.gy, emoSt.emoji, 'rgba(255,255,255,.92)']);
     return lab;
   }
   function labels(g, c, lab) {
@@ -5438,12 +5443,12 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     if (k.q) yaw -= .03; if (k.r) yaw += .03;
     if (Math.hypot(joyVec.x, joyVec.y) > .15) { fwd = -joyVec.y; rt = joyVec.x; }
     let vx = -sy * fwd + cy * rt, vz = -cy * fwd - sy * rt, moved = false;
-    if (fwd || rt) player.targetX = player.targetY = null;
+    if (fwd || rt) { player.targetX = player.targetY = null; sitting = false; }
     else if (player.targetX !== null) { const dx = player.targetX - player.gx, dz = player.targetY - player.gy, d = Math.hypot(dx, dz); if (d < .12) player.targetX = player.targetY = null; else { vx = dx / d; vz = dz / d; } }
     const L = Math.hypot(vx, vz);
     if (L > 0) {
       const sp = player.speed * Math.min(1, L) * (k.Shift ? 1.7 : 1), nx = player.gx + vx / L * sp, nz = player.gy + vz / L * sp;
-      if (!isBlocked(nx, player.gy)) { player.gx = nx; moved = true; } if (!isBlocked(player.gx, nz)) { player.gy = nz; moved = true; }
+      const ox = player.gx, oz = player.gy; if (!isBlocked(nx, player.gy)) player.gx = nx; if (!isBlocked(player.gx, nz)) player.gy = nz; moved = Math.hypot(player.gx - ox, player.gy - oz) > 1e-4;
       if (moved) { player.face = Math.atan2(vx, vz); player.bobPhase += k.Shift ? .45 : .3; player.stuck = 0; } else if (player.targetX !== null && ++player.stuck > 20) player.targetX = player.targetY = null;
     }
     const near = getNearestInteractable(), pr = $('proximity-prompt');
@@ -5457,7 +5462,7 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
       if (g) {
         const npc = NPCS.find(n => n.floor === currentFloor && Math.hypot(g[0] - n.gx, g[1] - n.gy) < 1.1);
         if (npc) { player.targetX = npc.gx; player.targetY = npc.gy + .9; openNpcDialogue(npc); }
-        else if (g[0] > .6 && g[0] < GRID_W - .6 && g[1] > .6 && g[1] < GRID_H - .6) { player.targetX = g[0]; player.targetY = g[1]; }
+        else if (g[0] > .6 && g[0] < GRID_W - .6 && g[1] > .6 && g[1] < GRID_H - .6) { player.targetX = g[0]; player.targetY = g[1]; sitting = false; }
       }
     }
     pd = null;
@@ -5475,11 +5480,11 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
   }
   function glFail(e) { console.warn('GL fallback', e); GL = false; if (glc) glc.remove(); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
   function mkSprite() {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: .4 })); sp.center.set(.5, 0); sp.scale.set(2.4 * SPW / SPH, 2.4, 1);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: .4 })); sp.center.set(.5, .05); sp.scale.set(2.65, 2.65, 1);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.38, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .3, depthWrite: false })); sh.rotation.x = -Math.PI / 2; SC.add(sp, sh); return { sp, sh };
   }
-  function setSprite(e, L, x, z, bob, a, fr, talk) {
-    const cv0 = spriteFor(L, a - yaw, fr, talk);
+  function setSprite(e, L, x, z, bob, a, fr, talk, ex) {
+    const cv0 = spriteFor(L, a - yaw, fr, talk, ex);
     if (!cv0.__t) { const t = new THREE.CanvasTexture(cv0); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; try { t.colorSpace = THREE.SRGBColorSpace; } catch (er) { } cv0.__t = t; }
     if (e.sp.material.map !== cv0.__t) { e.sp.material.map = cv0.__t; e.sp.material.needsUpdate = true; }
     e.sp.position.set(x, bob, z); e.sh.position.set(x, .02, z);
@@ -5526,12 +5531,12 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     NPCS.forEach(n => {
       const e = chars[n.id] || (chars[n.id] = mkSprite()), on = n.floor === currentFloor; e.sp.visible = e.sh.visible = on; if (!on) return;
       const dd = Math.hypot(player.gx - n.gx, player.gy - n.gy), a = dd < 3.5 ? Math.atan2(player.gx - n.gx, player.gy - n.gy) : 0;
-      setSprite(e, npcLook(n), n.gx, n.gy, 0, a, 4 + ((performance.now() / 600 | 0) & 1), typeof activeDialogueNpc === 'object' && activeDialogueNpc && activeDialogueNpc.id === n.id); lab.push([n.gx, 2.55, n.gy, n.name, '#0f172a']);
+      setSprite(e, npcLook(n), n.gx, n.gy, 0, a, 4 + ((performance.now() / 600 | 0) & 1), typeof activeDialogueNpc === 'object' && activeDialogueNpc && activeDialogueNpc.id === n.id, npcEx(n)); lab.push([n.gx, 2.85, n.gy, n.name, '#0f172a']);
     });
     const pe = chars.__p || (chars.__p = mkSprite()), PL = playerLook(lookNormalize(appState.playerProfile.appearance), appState.playerProfile.gender);
-    setSprite(pe, PL, player.gx, player.gy, 0, player.face || 0, pFrame(), false); ring.position.set(player.gx, .03, player.gy);
+    setSprite(pe, PL, player.gx, player.gy, 0, player.face || 0, pFrame(), false, playerEx()); ring.position.set(player.gx, .03, player.gy);
     tmark.visible = player.targetX !== null; if (tmark.visible) tmark.position.set(player.targetX, .03, player.targetY);
-    lab.push([player.gx, 2.55, player.gy, appState.playerProfile.name, '#b45309']);
+    lab.push([player.gx, 2.85, player.gy, appState.playerProfile.name, '#b45309']); if (performance.now() < emoSt.until && emoSt.emoji) lab.push([player.gx, 3.25, player.gy, emoSt.emoji, 'rgba(255,255,255,.92)']);
     R.render(SC, CAM);
     const v = new THREE.Vector3(), pj = { p(x, y, z) { v.set(x, y, z).project(CAM); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, v.z < 1 ? 1 : 0]; } };
     ctx.clearRect(0, 0, W, H); labels(ctx, pj, lab);
@@ -5540,12 +5545,53 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
   try { if (window.THREE && window.THREE.WebGLRenderer) glInit(); } catch (e) { glFail(e); }
 
   /* ════════ MODULE: ui/* (org banner) and economy removal ════════ */
+
+  /* ════════ MODULE: ui/CharacterCreator (gender-specific options, build, favourites) + emote bar ════════ */
+  Object.assign(lookLimits, { hairStyle: 12, hairColor: 8, eyes: 6, outfit: 12, bottom: 7, build: 3 });
+  const OPT = {
+    hairColor: [[0, 'ดำ'], [1, 'น้ำตาล'], [2, 'น้ำตาลอ่อน'], [3, 'เงิน'], [4, 'บลอนด์'], [5, 'แดงเข้ม'], [6, 'ชมพู'], [7, 'น้ำเงินเข้ม']],
+    eyes: [[0, 'น้ำตาล'], [1, 'ดำ'], [2, 'ฟ้า'], [3, 'เขียว'], [4, 'เทา'], [5, 'ม่วง']], build: [[0, 'มาตรฐาน'], [1, 'เพรียว'], [2, 'ล่ำ/ท้วม']],
+    male: { hairStyle: [[0, 'สั้นเรียบ'], [8, 'เสยข้างนักธุรกิจ'], [4, 'ซอยสั้นตั้ง'], [9, 'หยิกสั้น'], [1, 'รองทรงยาว'], [3, 'มัดจุก'], [6, 'ถักเปียยาว']],
+      outfit: [[8, 'KBank สายบริการ (เบลเซอร์เขียว)'], [9, 'KBank ที่ปรึกษา (เขียวเข้ม)'], [10, 'KBank ผู้บริหาร + เนคไท'], [11, 'KBank โปโลเขียว'], [0, 'ชุดธุรกิจชาย'], [2, 'สูทชาย'], [4, 'เสื้อเชิ้ต'], [1, 'ชุดลำลองชาย'], [5, 'แจ็กเก็ต'], [6, 'ชุดกีฬา'], [7, 'ชุดทางการชาย'], [3, 'โปโลเขียวทั่วไป']],
+      bottom: [[0, 'สแล็คมาตรฐาน'], [1, 'สแล็คเข้ม'], [2, 'ยีนส์'], [6, 'สแล็คเทา'], [5, 'สแล็คดำ'], [3, 'สแล็คเลือดหมู'], [4, 'ขาสั้น']] },
+    female: { hairStyle: [[1, 'บ๊อบ'], [5, 'บ๊อบผมม้า'], [2, 'ยาวตรง'], [7, 'ลอนยาว'], [3, 'หางม้า'], [10, 'ทวินเทล'], [11, 'มวยผม'], [6, 'ถักเปีย'], [0, 'สั้น'], [9, 'หยิกสั้น']],
+      outfit: [[8, 'KBank สายบริการ (เบลเซอร์เขียว)'], [9, 'KBank ที่ปรึกษา (เขียวเข้ม)'], [10, 'KBank ผู้บริหาร'], [11, 'KBank โปโลเขียว'], [0, 'ชุดธุรกิจหญิง'], [2, 'สูทหญิง'], [4, 'เสื้อเบลาส์'], [1, 'ชุดลำลองหญิง'], [5, 'แจ็กเก็ต'], [6, 'ชุดกีฬา'], [7, 'ชุดทางการหญิง'], [3, 'โปโลเขียวทั่วไป']],
+      bottom: [[5, 'กระโปรงดินสอดำ (KBank)'], [3, 'กระโปรงเลือดหมู'], [0, 'กางเกงมาตรฐาน'], [1, 'กางเกงเข้ม'], [2, 'ยีนส์'], [6, 'สแล็คเทา'], [4, 'ขาสั้น']] }
+  };
+  const grid = document.getElementById('look-hairStyle').closest('div');
+  if (!document.getElementById('look-build')) grid.insertAdjacentHTML('beforeend', '<label>รูปร่าง<select id="look-build" onchange="lookChange()" class="w-full bg-slate-900 p-2 rounded"></select></label>');
+  function fillOpts(gd) {
+    const G = OPT[gd === 'female' ? 'female' : 'male'];
+    [['hairStyle', G.hairStyle], ['hairColor', OPT.hairColor], ['eyes', OPT.eyes], ['outfit', G.outfit], ['bottom', G.bottom], ['build', OPT.build]].forEach(([k, list]) => {
+      const el = document.getElementById('look-' + k), v = el.value; el.innerHTML = list.map(([i, t]) => `<option value="${i}">${t}</option>`).join(''); el.value = list.some(([i]) => String(i) === v) ? v : list[0][0];
+    });
+    lookChange();
+  }
+  const selG = window.selectPlayerGender; window.selectPlayerGender = function (gd, u) { selG(gd, u); fillOpts(gd); };
+  const FK = 'bom_fav_looks', favs = () => { try { return JSON.parse(localStorage.getItem(FK)) || []; } catch (e) { return []; } };
+  window.favSave = () => { lookChange(); const f = favs(); f.unshift({ g: appState.playerProfile.gender, a: { ...lookDraft } }); try { localStorage.setItem(FK, JSON.stringify(f.slice(0, 3))); showToast('⭐ บันทึกชุดโปรดแล้ว (เก็บ 3 ชุดล่าสุด)'); } catch (e) { showToast('บันทึกไม่ได้ในโหมดส่วนตัว'); } };
+  window.favLoad = i => { const f = favs()[i]; if (!f) { showToast('ยังไม่มีชุดโปรดช่องนี้'); return; } window.selectPlayerGender(f.g); for (const k in lookLimits) { const el = document.getElementById('look-' + k); if (el) el.value = f.a[k] || 0; } lookChange(); };
+  grid.parentElement.insertAdjacentHTML('beforeend', '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px"><button type="button" onclick="lookRandom()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600">🎲 สุ่มตัวละคร</button><button type="button" onclick="favSave()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-amber-500/50">⭐ บันทึกชุดโปรด</button><button type="button" onclick="favLoad(0)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">⭐1</button><button type="button" onclick="favLoad(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">⭐2</button><button type="button" onclick="favLoad(2)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">⭐3</button></div>');
+  if (!document.getElementById('look-lowerFace')) grid.insertAdjacentHTML('beforeend', ['middleFace|ใบหน้าส่วนกลาง|none:ไม่มี,freckles:กระ,blush:แก้มแดง,mask:หน้ากากอนามัย', 'lowerFace|หนวดเครา (ชาย)|none:ไม่มี,beard:เครา,mustache:หนวด', 'effect|เอฟเฟกต์|none:ไม่มี,aura:ออร่า,sparkle:ประกาย'].map(s => { const [id, lb, o] = s.split('|'); return `<label>${lb}<select id="look-${id}" class="w-full bg-slate-900 p-2 rounded">${o.split(',').map(x => { const [v, t] = x.split(':'); return `<option value="${v}">${t}</option>`; }).join('')}</select></label>`; }).join(''));
+  try { const sx = JSON.parse(localStorage.getItem('bom_char_x') || '{}'); ['middleFace', 'lowerFace', 'effect'].forEach(k => { if (sx[k]) document.getElementById('look-' + k).value = sx[k]; }); } catch (e) { }
+  const clearCustom = () => { CUSTOM = null; try { localStorage.removeItem('bom_char_cfg_full'); } catch (e) { } };
+  grid.addEventListener('change', () => { try { localStorage.setItem('bom_char_x', JSON.stringify(extraNow())); } catch (e) { } clearCustom(); });
+  window.charExport = () => { const c = playerLook(lookNormalize(typeof lookDraft === 'object' && Object.keys(lookDraft).length ? lookDraft : appState.playerProfile.appearance), appState.playerProfile.gender); document.getElementById('char-json').value = JSON.stringify({ format: 'bom-character', version: 1, config: c }, null, 1); showToast('📤 สร้าง JSON แล้ว คัดลอกจากกล่องข้อความ'); };
+  window.charImport = () => { try { const o = JSON.parse(document.getElementById('char-json').value), c = cleanCfg(o.config || o); if (!c) throw 0; CUSTOM = c; localStorage.setItem('bom_char_cfg_full', JSON.stringify(c)); showToast('📥 นำเข้าตัวละครแล้ว'); } catch (e) { showToast('⚠️ JSON ไม่ถูกต้อง'); } };
+  window.charReset = () => { clearCustom(); showToast('↩︎ ล้างค่านำเข้าแล้ว ใช้ตัวเลือกด้านบน'); };
+  grid.parentElement.insertAdjacentHTML('beforeend', '<div style="margin-top:8px;font-size:12px"><textarea id="char-json" rows="3" placeholder="Character Configuration JSON" class="w-full bg-slate-900 p-2 rounded" style="font-size:11px"></textarea><button type="button" onclick="charExport()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">📤 Export JSON</button> <button type="button" onclick="charImport()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">📥 Import JSON</button> <button type="button" onclick="charReset()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">↩︎ ล้างค่านำเข้า</button></div>');
+  fillOpts(appState.playerProfile.gender || 'male'); lookSync();
+  window.addEventListener('keydown', e => { if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) || !vis()) return; if (e.key >= '1' && e.key <= '5') emote(+e.key); if (e.key === 't' || e.key === 'T') emote(6); });
+  const bar = document.createElement('div'); bar.id = 'emote-bar';
+  bar.style.cssText = 'position:absolute;right:6px;top:42%;z-index:15;display:flex;flex-direction:column;gap:4px';
+  [['😊', 1, 'ยิ้ม'], ['😮', 2, 'ตกใจ'], ['🤔', 3, 'คิด'], ['😉', 4, 'ขยิบตา'], ['👋', 5, 'โบกมือ'], ['🪑', 6, 'นั่ง'], ['🏃', 7, 'วิ่ง']].forEach(([e, k, t]) => { const b = document.createElement('button'); b.textContent = e; b.title = t; b.style.cssText = 'width:34px;height:34px;border-radius:10px;background:rgba(15,23,42,.8);border:1px solid rgba(255,255,255,.2);font-size:17px'; b.onclick = () => emote(k); bar.append(b); });
+  $('canvas-wrapper').append(bar);
   const org = document.createElement('div'); org.textContent = 'KBank › DNW › NW › One Team › IN&OB › South 1 Area 2';
   org.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:12;padding:3px 10px;border-radius:99px;background:rgba(0,80,45,.85);color:#d1fae5;font:600 10px Prompt,sans-serif;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis';
   $('canvas-wrapper').append(org);
   if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !rl) { rl = true; location.reload(); } }); navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { }); }
   // ---------- no coins / shop ----------
-  window.invState = () => ({ coins: 0, owned: invCatalog.map(x => x.id), rewards: [] });
+  window.invState = () => ({ coins: 0, owned: Object.keys(invSlots).flatMap(sl => Array.from({ length: lookLimits[sl] }, (_, i) => sl + ':' + i)), rewards: [] });
   window.invReward = () => false;
   window.invOpen = () => { };
   setTimeout(() => showToast('🎮 ลากนิ้วเพื่อหมุนกล้อง • เลื่อนล้อ/Q-R ปรับมุม • แตะพื้นเพื่อเดิน'), 1800);
@@ -5556,9 +5602,9 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     engine: {
       Renderer: { render: () => window.renderGameFrame(), get usingThree() { return GL; } },
       CameraController: { get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get pitch() { return pitch; }, set pitch(v) { pitch = v; }, get distance() { return dist; }, set distance(v) { dist = v; } },
-      CharacterEngine: { playerLook, npcLook, layers: ['base', 'hair', 'upperFace', 'middleFace', 'lowerFace', 'upperBody', 'lowerBody', 'footwear', 'accessories', 'effects'] },
+      CharacterEngine: { playerLook, npcLook, appToCfg, cleanCfg, layers: ['base', 'hair', 'upperFace', 'middleFace', 'lowerFace', 'upperBody', 'lowerBody', 'footwear', 'accessories', 'effects'] },
       SpriteAnimator: { spriteFor, playerFrame: pFrame, states: ['idle', 'walk', 'run', 'talk'] },
-      BillboardSystem: { directions: 8, spriteSize: [SPW, SPH] },
+      BillboardSystem: { directions: 8, spriteSize: [SPW, SPH], studio: 'T-003' },
       NavigationGrid: { width: GRID_W, height: GRID_H }, CollisionSystem: { isBlocked: (x, z) => isBlocked(x, z) }
     },
     world: { FloorManager: { setFloor: f => setFloor(f), get current() { return currentFloor; }, objects: f => FLOOR_OBJECTS[f] }, floor: n => ORG_REGISTRY.floors[n] },
@@ -5569,5 +5615,6 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
 })();
 
 </script>
+<script id="hud-toggle">(function(){var w=document.getElementById('canvas-wrapper'),h=document.querySelector('#tab-game > div.absolute');if(!w||!h)return;var b=document.createElement('button');b.type='button';b.textContent='☰';b.title='ซ่อน/แสดงแผงภารกิจ';b.style.cssText='position:absolute;left:8px;top:8px;z-index:25;width:34px;height:34px;border-radius:10px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px';var on=true;b.onclick=function(){on=!on;h.style.display=on?'':'none';};w.appendChild(b);if(innerWidth<600){on=false;h.style.display='none';}})();</script>
 </body>
 </html>
