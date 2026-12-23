@@ -3914,6 +3914,35 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     }
 
     function safeChat(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+    // Context-aware local service triage; no external AI or live banking access.
+    const serviceSessions = new Map();
+    const serviceCatalog = [
+      {id:'fraud',rx:/โกง|มิจฉาชีพ|บัตรหาย|เงินหาย|โอนผิด|อายัด/,owner:'abm',ask:'เป็นรายการที่ไม่ได้ทำเอง หรือโอนผิดบัญชี และเกิดขึ้นเมื่อใด?',advice:'หยุดทำรายการ ระงับช่องทางที่เสี่ยงผ่านช่องทางทางการ ติดต่อธนาคารทันที เก็บหลักฐานรายการและเวลา ห้ามส่ง PIN หรือ OTP'},
+      {id:'debt',rx:/ปรับโครงสร้าง|ผ่อนไม่ไหว|หนี้เสีย|ค้างชำระ|ลดค่างวด/,owner:'rm',ask:'เป็นหนี้ธุรกิจหรือส่วนบุคคล ยอดหนี้และค่างวดที่จ่ายไหวประมาณเท่าไร?',advice:'รวบรวมภาระหนี้และกระแสเงินสด ประเมินทางเลือกขยายระยะเวลา ปรับค่างวด หรือปรับโครงสร้างตามความสามารถชำระจริง โดยไม่รับประกันอนุมัติ'},
+      {id:'international',rx:/ต่างประเทศ|ต่างชาติ|swift|แลกเงิน/i,owner:'cao',ask:'ประเทศปลายทาง สกุลเงิน วัตถุประสงค์ และจำนวนเงินโดยประมาณคืออะไร?',advice:'ตรวจสอบชื่อผู้รับ ธนาคารปลายทาง เอกสารวัตถุประสงค์ อัตราแลกเปลี่ยนและค่าธรรมเนียมกับธนาคารก่อนยืนยัน'},
+      {id:'business',rx:/สินเชื่อธุรกิจ|เงินทุน|หมุนเวียน|สต็อก|ขยายกิจการ|วงเงิน|od\b|เงินกู้/i,owner:'rm',ask:'ต้องการเงินเพื่อหมุนเวียนหรือซื้อสินทรัพย์ วงเงินเท่าไร และมีรายได้หรือกระแสเงินสดประมาณเท่าไร?',advice:'เปรียบเทียบวงเงินหมุนเวียน OD กับเงินกู้ระยะยาวตามวัตถุประสงค์ เตรียมงบการเงิน รายการเดินบัญชี ภาระหนี้ และหลักประกัน'},
+      {id:'merchant',rx:/qr|รับชำระ|ร้านค้า|k biz|เครื่องรูด|ออนไลน์/i,owner:'rb',ask:'เป็นบุคคลหรือนิติบุคคล และต้องการรับเงินหน้าร้านหรือออนไลน์?',advice:'พิจารณาบัญชีรับเงินธุรกิจ บริการ QR หรือช่องทางรับชำระออนไลน์ ตรวจสอบเงื่อนไขสมัครและค่าธรรมเนียมปัจจุบัน'},
+      {id:'wealth',rx:/ลงทุน|กองทุน|ประกัน|wealth|หุ้น|เกษียณ/i,owner:'wrm',ask:'เป้าหมาย ระยะเวลาลงทุน เงินสำรอง และระดับความเสี่ยงที่ยอมรับได้คืออะไร?',advice:'แยกเงินฉุกเฉินก่อน ประเมินความเหมาะสมและความเสี่ยงก่อนเลือกประเภทสินทรัพย์หรือประกัน ไม่รับประกันผลตอบแทน'},
+      {id:'retail',rx:/เปิดบัญชี|บัตร|สินเชื่อบ้าน|สินเชื่อบุคคล|ออมเงิน/,owner:'rb',ask:'ต้องการใช้บริการเพื่ออะไร และเป็นลูกค้าบุคคลหรือนิติบุคคล?',advice:'เปรียบเทียบบัญชีออมทรัพย์ บัตร หรือสินเชื่อตามวัตถุประสงค์ ตรวจสอบเอกสารยืนยันตัวตนและเงื่อนไขจริงก่อนสมัคร'},
+      {id:'transaction',rx:/ฝาก|ถอน|โอน|สมุดบัญชี/,owner:'cao',ask:'ต้องการทำธุรกรรมประเภทใด จำนวนเงินประมาณเท่าไร และผ่านช่องทางใด?',advice:'ตรวจสอบข้อมูลผู้รับ ยอดเงิน และข้อจำกัดช่องทางก่อนยืนยัน เก็บหลักฐานธุรกรรม'},
+      {id:'complaint',rx:/ร้องเรียน|บริการไม่ดี|รอนาน|ผิดพลาด/,owner:'abm',ask:'เกิดเหตุอะไร เมื่อใด และต้องการให้แก้ไขอย่างไร?',advice:'บันทึกรายละเอียดเหตุการณ์และผลกระทบ ประสานผู้รับผิดชอบและติดตามผล โดยไม่ขอข้อมูลลับ'}
+    ];
+    function serviceReply(npc,c,m,who,text){
+      const t=String(text).trim(),key=String(c?.id||'general');
+      let ctx=serviceSessions.get(key)||{topics:[],turn:0};
+      if(/^(เริ่มใหม่|เปลี่ยนเรื่อง|ล้างบทสนทนา)$/.test(t)){serviceSessions.delete(key);return 'เริ่มเรื่องใหม่แล้ว วันนี้ต้องการแก้ปัญหาหรือใช้บริการอะไร?';}
+      const hits=serviceCatalog.filter(x=>x.rx.test(t));
+      if(hits.length)ctx.topics=[...new Set([...hits.map(x=>x.id),...ctx.topics])].slice(0,4);
+      if(!ctx.topics.length)return null;
+      ctx.turn++;serviceSessions.set(key,ctx);
+      const topics=ctx.topics.map(id=>serviceCatalog.find(x=>x.id===id)).filter(Boolean);
+      const relevant=topics.find(x=>x.owner===npc.id)||topics[0];
+      const owner=getNpcById(relevant.owner);
+      const intro=npc.id===relevant.owner?'ในส่วนที่รับผิดชอบโดยตรง':'ขอช่วยคัดกรองและเตรียมเรื่องให้ก่อน';
+      const details=topics.map(x=>'• '+x.advice).join('\n');
+      const next=owner&&owner.id!==npc.id?'\nผู้รับผิดชอบหลัก: '+owner.name+' ('+owner.pos+') ชั้น '+owner.floor+' — แจ้งเรื่องเดิมต่อได้':'';
+      return intro+'\n'+details+next+'\n'+relevant.ask+'\n(บริการจำลอง ไม่ทำธุรกรรมจริงหรือยืนยันเงื่อนไขผลิตภัณฑ์ปัจจุบัน)';
+    }
     function phase2Reply(npc,c,m,who,text) {
       const t = String(text).trim();
       const route = id => { const n = getNpcById(id); return `แนะนำพบ ${n.name} (${n.pos}) ชั้น ${n.floor}`; };
@@ -3922,7 +3951,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       };
       const intro = `${npc.name}: ${guides[npc.id] || npc.resp.join(' / ')}`;
       if (/^(สวัสดี|หวัดดี|hello|hi|ขอบคุณ)[ครับค่ะคะ! .]*$/i.test(t)) return intro + ' — วันนี้ต้องการใช้บริการอะไรคะ/ครับ?';
-      if (/ร้องเรียน|ถูกโกง|มิจฉาชีพ|บัตรหาย|เงินหาย/.test(t)) return 'กรณีเร่งด่วนให้ระงับช่องทางที่เสี่ยงผ่านช่องทางทางการของธนาคาร ไม่เปิดเผย PIN หรือ OTP ในเกม '+route('abm');
+      const explicitWorkflow=/แจ้งโจทย์|มีแผนธุรกิจคือ|ขอเสนอข้อมูล|นำเสนอข้อมูล|ยืนยัน.*5c|ตรวจสอบ.*DSCR|วิเคราะห์.*DSCR|ยืนยัน.*วิเคราะห์|ขออนุมัติวงเงินเคสนี้|ขอพิจารณาอนุมัติ|ขอรับรองวงเงิน/i.test(t);\n      if(!explicitWorkflow){const service=serviceReply(npc,c,m,who,t);if(service)return service;}\n      if (/ร้องเรียน|ถูกโกง|มิจฉาชีพ|บัตรหาย|เงินหาย/.test(t)) return 'กรณีเร่งด่วนให้ระงับช่องทางที่เสี่ยงผ่านช่องทางทางการของธนาคาร ไม่เปิดเผย PIN หรือ OTP ในเกม '+route('abm');
       if (/ลงทุน|กองทุน|ประกัน|wealth|หุ้น/i.test(t)) return (['wrm','swrm','wrb','wrtm'].includes(npc.id) ? intro+' กรุณาระบุเป้าหมาย ระยะเวลา และความเสี่ยงที่รับได้ ไม่รับประกันผลตอบแทน' : route('wrm'));
       if (/ฝาก|ถอน|โอน|สมุดบัญชี/.test(t) && !/สินเชื่อ|วงเงิน/.test(t)) return npc.id==='cao' ? intro+' กรุณาระบุประเภทธุรกรรมและจำนวนเงิน (ข้อมูลสมมติเท่านั้น)' : route('cao');
       if (/บัตร|เปิดบัญชี|สินเชื่อบ้าน|สินเชื่อบุคคล/.test(t)) return npc.id==='rb' ? intro+' กรุณาระบุประเภทบริการและรายได้โดยประมาณ' : route('rb');
@@ -3963,7 +3992,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         if (m.grade !== 'A' && m.grade !== 'B') { log(npc.pos, 'declined'); return `⚠️ **Grade ${m.grade}** (Stress DSCR ${m.stressDscr.toFixed(2)}x) ยังไม่อนุมัติ — กลับไปปรับโครงสร้างกับ CA ก่อนครับ`; }
         if (act === 'approve') {
           if (Number(c.loan) > BM_LIMIT_MB) { c.workflow.pendingEndorsement = true; c.stage = 'Pending BNH Endorsement'; log('BM', 'recommended'); saveState(); refreshAllViews();
-            return `วงเงิน ${c.loan} ลบ. เกินอำนาจ BM (${BM_LIMIT_MB} ลบ. จำลอง) ผม **เห็นชอบ** แล้วแต่ต้องให้ **อดิศักดิ์ (BNH) ชั้น 3** รับรองก่อนครับ`; }
+            return `วงเงิน ${c.loan} ลบ. เกินอำนาจ BM (${BM_LIMIT_MB} ลบ. จำลอง) ผม **เห็นชอบ** แล้วแต่ต้องให้ **อดิศักดิ์ (BNH) ชั้น 4** รับรองก่อนครับ`; }
           c.workflow.pendingEndorsement = false; c.stage = 'Committee Approved'; log('BM', 'approved'); updateMissionProgress(5); saveState(); refreshAllViews();
           return `🎉 **อนุมัติ** ${c.company} วงเงิน ${c.loan} ลบ. (Grade ${m.grade})${m.grade === 'B' ? ' แบบมี Covenant DSCR ≥ 1.20x' : ''} สถานะ **Committee Approved**`;
         }
