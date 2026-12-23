@@ -1,4 +1,4 @@
-const P0='bom-s1a2no1-',V=P0+'v13',PRE=['./','three.min.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
+const P0='bom-s1a2no1-',V=P0+'v14',PRE=['./','three.min.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const SCOPE=new URL(self.registration.scope).pathname;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(PRE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P0)&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
