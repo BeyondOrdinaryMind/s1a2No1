@@ -3927,6 +3927,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       {id:'transaction',rx:/ฝาก|ถอน|โอน|สมุดบัญชี/,owner:'cao',ask:'ต้องการทำธุรกรรมประเภทใด จำนวนเงินประมาณเท่าไร และผ่านช่องทางใด?',advice:'ตรวจสอบข้อมูลผู้รับ ยอดเงิน และข้อจำกัดช่องทางก่อนยืนยัน เก็บหลักฐานธุรกรรม'},
       {id:'complaint',rx:/ร้องเรียน|บริการไม่ดี|รอนาน|ผิดพลาด/,owner:'abm',ask:'เกิดเหตุอะไร เมื่อใด และต้องการให้แก้ไขอย่างไร?',advice:'บันทึกรายละเอียดเหตุการณ์และผลกระทบ ประสานผู้รับผิดชอบและติดตามผล โดยไม่ขอข้อมูลลับ'}
     ];
+    const oneTeamRoles = {"bm":"กำกับบริการและความเสี่ยง ตรวจสอบทางเลือกและอำนาจจำลอง","abm":"ตรวจหลักฐานข้อร้องเรียน ประสานแก้ไขและติดตาม","bcc":"ตรวจยอดเงิน ประเภทธุรกรรม และความถูกต้องเงินสด","cao":"ตรวจช่องทาง เอกสาร และข้อมูลธุรกรรม","cso":"รวบรวมความต้องการและจัดลำดับบริการ","guard":"ดูแลความปลอดภัยและนำทาง ไม่รับข้อมูลลับ","maid":"อำนวยความสะดวกและประสานเจ้าหน้าที่","tm":"ประสาน RM RB CA และติดตามข้อเสนอร่วม","rm":"เปรียบเทียบ OD กับ Term Loan ตามวงจรเงินสด","rb":"จับคู่บัญชี K PLUS K BIZ และบริการรับชำระ","ca":"วิเคราะห์ DSCR LTV D/E และ Stress Test อย่างอิสระ","wrtm":"จัดผู้เชี่ยวชาญ Wealth ตามความซับซ้อน","swrm":"ประเมินสภาพคล่องและเป้าหมายหลายช่วงเวลา","wrm":"ประเมินความเหมาะสมก่อนเสนอการลงทุนหรือประกัน","wrb":"รวบรวมเป้าหมายและประสานนัดหมาย Wealth","bnh":"พิจารณาประเด็นเกินขอบเขตสาขาตามอำนาจจำลอง","dbnh":"ติดตามเจ้าของงานและประสานข้ามทีม"};
     function serviceReply(npc,c,m,who,text){
       const t=String(text).trim(),key=String(c?.id||'general');
       let ctx=serviceSessions.get(key)||{topics:[],turn:0};
@@ -3939,9 +3940,22 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       const relevant=topics.find(x=>x.owner===npc.id)||topics[0];
       const owner=getNpcById(relevant.owner);
       const intro=npc.id===relevant.owner?'ในส่วนที่รับผิดชอบโดยตรง':'ขอช่วยคัดกรองและเตรียมเรื่องให้ก่อน';
-      const details=topics.map(x=>'• '+x.advice).join('\n');
+      ctx.notes=ctx.notes||[];ctx.asked=ctx.asked||[];
+      if(!ctx.notes.includes(t))ctx.notes.push(t.slice(0,300));
+      ctx.notes=ctx.notes.slice(-8);
+      const role=oneTeamRoles[npc.id]||npc.pos;
+      if(['guard','maid'].includes(npc.id))return role+' — ขอประสาน '+owner.pos+' ชั้น '+owner.floor+' เพื่อให้เจ้าหน้าที่รับผิดชอบโดยตรง';
+      const selected=ctx.turn===1||/สรุป|ทั้งหมด|ทางเลือก/.test(t)?topics:[relevant];
+      let details=role+'\n'+selected.map(x=>'• '+x.advice).join('\n');
+      if(npc.id==='ca'&&m&&topics.some(x=>['business','debt'].includes(x.id))){
+        const fmt=(v,d)=>Number.isFinite(Number(v))?Number(v).toFixed(d):'ไม่มีข้อมูล';
+        details+='\nข้อมูลเคสจำลอง: Base DSCR '+fmt(m.baseDscr,2)+'x / Stress DSCR '+fmt(m.stressDscr,2)+'x / LTV '+fmt(m.ltv,1)+'% / D/E '+fmt(m.deRatio,2)+'x';
+      }
+      const pending=topics.find(x=>!ctx.asked.includes(x.id));
+      if(pending)ctx.asked.push(pending.id);
+      const question=pending?pending.ask:'ขั้นต่อไป ตรวจข้อมูลที่ยังขาดกับผู้รับผิดชอบและสรุปทางเลือกก่อนตัดสินใจ';
       const next=owner&&owner.id!==npc.id?'\nผู้รับผิดชอบหลัก: '+owner.name+' ('+owner.pos+') ชั้น '+owner.floor+' — แจ้งเรื่องเดิมต่อได้':'';
-      return intro+'\n'+details+next+'\n'+relevant.ask+'\n(บริการจำลอง ไม่ทำธุรกรรมจริงหรือยืนยันเงื่อนไขผลิตภัณฑ์ปัจจุบัน)';
+      return intro+'\n'+details+next+'\n'+question+'\n(บริการจำลอง ไม่ทำธุรกรรมจริงหรือยืนยันเงื่อนไขผลิตภัณฑ์ปัจจุบัน)';
     }
     function phase2Reply(npc,c,m,who,text) {
       const t = String(text).trim();
