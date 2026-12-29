@@ -3965,7 +3965,9 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       };
       const intro = `${npc.name}: ${guides[npc.id] || npc.resp.join(' / ')}`;
       if (/^(สวัสดี|หวัดดี|hello|hi|ขอบคุณ)[ครับค่ะคะ! .]*$/i.test(t)) return intro + ' — วันนี้ต้องการใช้บริการอะไรคะ/ครับ?';
-      const explicitWorkflow=/แจ้งโจทย์|มีแผนธุรกิจคือ|ขอเสนอข้อมูล|นำเสนอข้อมูล|ยืนยัน.*5c|ตรวจสอบ.*DSCR|วิเคราะห์.*DSCR|ยืนยัน.*วิเคราะห์|ขออนุมัติวงเงินเคสนี้|ขอพิจารณาอนุมัติ|ขอรับรองวงเงิน/i.test(t);\n      if(!explicitWorkflow){const service=serviceReply(npc,c,m,who,t);if(service)return service;}\n      if (/ร้องเรียน|ถูกโกง|มิจฉาชีพ|บัตรหาย|เงินหาย/.test(t)) return 'กรณีเร่งด่วนให้ระงับช่องทางที่เสี่ยงผ่านช่องทางทางการของธนาคาร ไม่เปิดเผย PIN หรือ OTP ในเกม '+route('abm');
+      const explicitWorkflow=/แจ้งโจทย์|มีแผนธุรกิจคือ|ขอเสนอข้อมูล|นำเสนอข้อมูล|ยืนยัน.*5c|ตรวจสอบ.*DSCR|วิเคราะห์.*DSCR|ยืนยัน.*วิเคราะห์|ขออนุมัติวงเงินเคสนี้|ขอพิจารณาอนุมัติ|ขอรับรองวงเงิน/i.test(t);
+      if(!explicitWorkflow){const service=serviceReply(npc,c,m,who,t);if(service)return service;}
+      if (/ร้องเรียน|ถูกโกง|มิจฉาชีพ|บัตรหาย|เงินหาย/.test(t)) return 'กรณีเร่งด่วนให้ระงับช่องทางที่เสี่ยงผ่านช่องทางทางการของธนาคาร ไม่เปิดเผย PIN หรือ OTP ในเกม '+route('abm');
       if (/ลงทุน|กองทุน|ประกัน|wealth|หุ้น/i.test(t)) return (['wrm','swrm','wrb','wrtm'].includes(npc.id) ? intro+' กรุณาระบุเป้าหมาย ระยะเวลา และความเสี่ยงที่รับได้ ไม่รับประกันผลตอบแทน' : route('wrm'));
       if (/ฝาก|ถอน|โอน|สมุดบัญชี/.test(t) && !/สินเชื่อ|วงเงิน/.test(t)) return npc.id==='cao' ? intro+' กรุณาระบุประเภทธุรกรรมและจำนวนเงิน (ข้อมูลสมมติเท่านั้น)' : route('cao');
       if (/บัตร|เปิดบัญชี|สินเชื่อบ้าน|สินเชื่อบุคคล/.test(t)) return npc.id==='rb' ? intro+' กรุณาระบุประเภทบริการและรายได้โดยประมาณ' : route('rb');
