@@ -23,3 +23,7 @@ Use the CRM 360° control to review a case and its last 50 referral and product 
 - `node privacy-test.cjs` checks session-only restore for both JSON and encrypted backups. In this mode settings and restored data live in memory until refresh.
 
 The training flow uses simulated approval limits. Changes to financial inputs invalidate analysis and pending endorsement. The CRM still displays existing approvals. New approvals are recorded through the training workflow. These browser-side controls do not constitute production identity or authorization.
+
+Run `node evidence-test.mjs` to check numerical output filtering. The CA response filter can withhold unsupported figures. It cannot validate the meaning of generated prose or determine whether a financial conclusion is sound. Keep decisions in the training workflow.
+
+The PWA installs the complete seven-file shell before retiring the previous cache. Session-only restores keep data in memory. Installation on physical phones and updating across production releases still require device testing.

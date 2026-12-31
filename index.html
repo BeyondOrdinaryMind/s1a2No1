@@ -3999,7 +3999,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
             metrics:npc.id==='ca'?{baseDscr,stressDscr,ltv,deRatio}:undefined})
         });
         if (!response.ok) throw Error();
-        const {answer,destination,product,features,url} = await response.json();
+        const {answer,destination,product,features,url,withheld} = await response.json();
         if (matchProduct) {
           if (product==='unknown') {
             reply.text = 'AI • ยังจับคู่ผลิตภัณฑ์ไม่ได้จากข้อมูลที่ระบุ';
@@ -4019,9 +4019,13 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           reply.destination = destination;
           return;
         }
-        if (!answer?.trim()) throw Error();
         const reference = npc.id==='ca' ?
           'เครื่องคำนวณ • DSCR (Debt Service Coverage Ratio) = กระแสเงินสดที่ใช้ชำระหนี้ได้ ÷ ภาระชำระหนี้รวม\nBase '+baseDscr.toFixed(2)+'x • Stress '+stressDscr.toFixed(2)+'x\n' : '';
+        if (withheld==='unverified-figures') {
+          reply.text = reference+'ไม่ได้แสดงคำตอบ AI เนื่องจากมีตัวเลขที่ตรวจสอบกับผลคำนวณไม่ได้';
+          return;
+        }
+        if (!answer?.trim()) throw Error();
         reply.text = reference+'AI • '+answer;
         user.aiTurn = reply.aiTurn = true;
       } catch {

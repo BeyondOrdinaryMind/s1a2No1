@@ -1,3 +1,4 @@
+import {verifyFigures} from './credit-evidence.mjs'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {getLlama,LlamaChatSession,QwenChatWrapper} from 'node-llama-cpp'
@@ -70,6 +71,7 @@ async function infer({role,question,metrics,history,matchProduct=false}) {
       'History '+input+'\nCustomer: '+question.replaceAll('<','＜')+'\nReply in one short Thai sentence within your role. /no_think'
     const answer = await session.prompt(prompt,{temperature:0,maxTokens:160})
     if(!answer.trim() || answer.includes('<think>')) throw Error()
+    if (role==='ca' && !verifyFigures(answer,metrics)) return {withheld:'unverified-figures'}
     return {answer:answer.trim()}
   } finally { sequence.dispose() }
 }

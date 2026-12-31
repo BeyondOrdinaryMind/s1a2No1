@@ -15,6 +15,6 @@ for(const id of Object.keys(roles)){
   if([...html.matchAll(pattern)].length!==1) throw Error(id)
   html=html.replace(pattern,(_,before,after)=>before+name+after)
 }
-for(const file of ['three.min.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','sw.js','products.json','roles.json','local.mjs','package.json','package-lock.json','index.html']){
+for(const file of ['three.min.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','sw.js','products.json','roles.json','local.mjs','credit-evidence.mjs','package.json','package-lock.json','index.html']){
   writeFileSync(join(folder,file),file==='index.html'?html:readFileSync(file),{mode:0o600,flag:'wx'})
 }
