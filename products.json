@@ -1,0 +1,14 @@
+{
+  "K PLUS": {
+    "features": "แอปสำหรับบุคคล โอนเงิน จ่ายบิล และรับเงิน",
+    "url": "https://www.kasikornbank.com/th/kplus"
+  },
+  "K BIZ": {
+    "features": "ธุรกิจโอนจ่ายออนไลน์ จ่ายเงินเดือน กำหนดสิทธิ์ผู้ใช้และอนุมัติธุรกรรมหลายระดับ",
+    "url": "https://www.kasikornbank.com/th/kbiz/pages/index.aspx"
+  },
+  "K SHOP": {
+    "features": "ร้านค้ารับชำระด้วย QR ที่หน้าร้านและออนไลน์ แจ้งเตือนเงินเข้าและปิดยอดขาย",
+    "url": "https://www.kasikornbank.com/th/business/sme/digital-banking/kshop/pages/index.aspx"
+  }
+}

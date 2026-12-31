@@ -2520,11 +2520,11 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       <div class="no-print flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-xl font-bold text-white">📄 Credit Memorandum — รายงานขออนุมัติสินเชื่อ</h1>
-          <p class="text-xs text-slate-400">จัดหน้าเอกสารทางการเสนอคณะกรรมการสินเชื่อ พร้อมระบบ AI ร่างบทวิเคราะห์ 5Cs</p>
+          <p class="text-xs text-slate-400">จัดหน้าเอกสารทางการเสนอคณะกรรมการสินเชื่อ พร้อมร่างบทวิเคราะห์ 5Cs จากข้อมูลเคส</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="generateAiMemoNarrative()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow flex items-center gap-1.5">
-            <span>✨</span><span>AI ร่างบทวิเคราะห์ 5Cs</span>
+            <span>✨</span><span>ร่างบทวิเคราะห์ 5Cs จากข้อมูลเคส</span>
           </button>
           <button onclick="copyMemoToClipboard()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold border border-slate-700">
             📋 คัดลอกสรุป
@@ -2864,6 +2864,13 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     </div>
   </div>
 
+  <dialog id="customer-360" aria-labelledby="customer-360-heading" style="margin:auto;width:min(94vw,540px);max-height:85dvh;overflow:auto;border-radius:18px;background:#0f172a;color:#f1f5f9;padding:0 20px 20px;border:1px solid #475569">
+    <form method="dialog" style="position:sticky;top:0;background:#0f172a;padding:16px 0;display:flex;align-items:center;justify-content:space-between">
+      <h2 id="customer-360-heading" class="text-lg font-bold">Customer 360</h2>
+      <button class="rounded-xl bg-slate-700 px-3 py-2">ปิด</button>
+    </form>
+    <section></section>
+  </dialog>
   <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-2xl border border-white/20"></div>
 
   <script>
@@ -3864,13 +3871,32 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         }
         return `<div class="flex justify-start"><div class="bg-slate-800 text-slate-100 border border-slate-700 px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[90%] shadow whitespace-pre-line">${safeChat(m.text)}</div></div>`;
       }).join('');
-      const destination = list.at(-1)?.destination;
-      if (destination) {
+      const last = list.at(-1);
+      if (last?.source) {
+        const link = document.createElement('a');
+        link.href = last.source;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'ตรวจสอบรายละเอียดกับธนาคารกสิกรไทย ↗';
+        link.className = 'text-emerald-300 underline';
+        box.appendChild(link);
+      }
+      const destination = last?.destination;
+      if (destination && !last.forwarded) {
         const target = getNpcById(destination);
         const button = document.createElement('button');
-        button.textContent = 'ติดต่อ '+target.pos+' →';
+        button.textContent = 'ส่งคำถามนี้ให้ '+target.pos+' →';
         button.className = 'rounded-xl bg-emerald-600 text-white px-3 py-2';
-        button.onclick = () => openNpcDialogue(target);
+        button.onclick = () => {
+          if (chatHistories !== currentChats() || chatHistories[activeDialogueNpc?.id] !== list ||
+              list.at(-1) !== last || last.forwarded) return;
+          if (chatHistories[target.id]?.at(-1)?.pending) return showToast('รอคำตอบจากปลายทางก่อนส่งต่อ');
+          recordService(getActiveCase(),activeDialogueNpc.id,target.id);
+          last.forwarded = true;
+          const question = list.at(-2).text;
+          openNpcDialogue(target);
+          sendMessageToNpc(question);
+        };
         box.appendChild(button);
       }
       box.scrollTop = box.scrollHeight;
@@ -3895,6 +3921,20 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         { label: '✅ ขอรับรองวงเงินเกินอำนาจ BM', text: 'BM เสนอเรื่องมาเพื่อขอรับรองวงเงินครับ' }];
       else chips = [{ label: '💬 สอบถามหน้าที่/บริการ', text: 'ช่วยแนะนำบทบาทและบริการของคุณหน่อยครับ' }];
 
+      if (npc.id==='rb') chips.push({
+        label:'ค้นหาผลิตภัณฑ์จากข้อความที่พิมพ์',
+        action:()=>{
+          if (activeDialogueNpc!==npc || getActiveCase()!==c) return closeDialogue();
+          const input = document.getElementById('npc-chat-input');
+          if (!input.value.trim()) {
+            showToast('พิมพ์ความต้องการในช่องแชตก่อนเลือกค้นหาผลิตภัณฑ์');
+            return input.focus();
+          }
+          if (chatHistories.rb.at(-1)?.pending) return;
+          sendMessageToNpc(input.value.trim(),false,true);
+          input.value='';
+        }
+      });
       container.innerHTML = '';
       chips.forEach(ch => {
         const btn = document.createElement('button');
@@ -3918,7 +3958,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       sendMessageToNpc(text);
     }
 
-    async function sendMessageToNpc(userText, workflow = false) {
+    async function sendMessageToNpc(userText, workflow = false, matchProduct = false) {
       const npc = activeDialogueNpc;
       const c = getActiveCase();
       if (!npc || !c || chatHistories !== currentChats()) return closeDialogue();
@@ -3943,11 +3983,23 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         const response = await fetch('/agent', {
           method:'POST', headers:{'Content-Type':'application/json'},
           signal:AbortSignal.timeout(90000),
-          body:JSON.stringify({role:npc.id,question:userText,history,
+          body:JSON.stringify({role:npc.id,question:userText,history,matchProduct,
             metrics:npc.id==='ca'?{baseDscr,stressDscr,ltv,deRatio}:undefined})
         });
         if (!response.ok) throw Error();
-        const {answer,destination} = await response.json();
+        const {answer,destination,product,features,url} = await response.json();
+        if (matchProduct) {
+          if (product==='unknown') {
+            reply.text = 'AI • ยังจับคู่ผลิตภัณฑ์ไม่ได้จากข้อมูลที่ระบุ';
+            return;
+          }
+          if (!features || !product || new URL(url).origin!=='https://www.kasikornbank.com') throw Error();
+          reply.text = 'AI เลือก '+product+'\nข้อมูลสาธารณะจาก KBank • '+features;
+          reply.source = url;
+          recordService(c,npc.id,npc.id,product);
+          user.aiTurn = reply.aiTurn = true;
+          return;
+        }
         if (destination) {
           const target = getNpcById(destination);
           if (!target || !['guard','maid'].includes(npc.id)) throw Error();
@@ -4090,7 +4142,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       const ebitda = parseFloat(document.getElementById('custom-ebitda-amt').value) || 3;
       const collateral = parseFloat(document.getElementById('custom-collat-amt').value) || 7;
 
-      const newId = 'CASE-' + String(appState.cases.length + 1).padStart(3, '0');
+      const newId = nextCaseId();
       const newCase = {
         id: newId,
         company,
@@ -4258,6 +4310,52 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       switchTab('workspace');
     }
 
+    function recordService(c, from, to, product = '') {
+      if (!appState.cases.includes(c)) return;
+      const events = Array.isArray(c.serviceEvents) ? c.serviceEvents : [];
+      c.serviceEvents = [...events.slice(-49), {at:new Date().toISOString(),from,to,product}];
+      saveState();
+    }
+
+    function openCustomer360(id) {
+      const c = appState.cases.find(item => item.id === id);
+      if (!c) return;
+      const dialog = document.getElementById('customer-360');
+      const content = dialog.querySelector('section');
+      content.replaceChildren();
+      function row(label, value) {
+        const item = document.createElement('div');
+        item.style.cssText='padding:12px 0;border-bottom:1px solid #334155;overflow-wrap:anywhere';
+        const heading = document.createElement('strong');
+        heading.style.cssText='display:block;color:#6ee7b7;font-size:13px;margin-bottom:4px';
+        heading.textContent = label;
+        item.append(heading,document.createTextNode(value));
+        content.append(item);
+      }
+      const m = calculateMetrics(c);
+      row(c.id,c.company);
+      row('เป้าหมาย', c.problem || '—');
+      row('สถานะและความเสี่ยง', [c.stage,c.risk,c.reviewDate].filter(Boolean).join(' • '));
+      row('วงเงิน (ล้านบาท)',c.loan.toFixed(2));
+      row('ความสามารถชำระหนี้','DSCR '+m.baseDscr.toFixed(2)+'x • Stress '+m.stressDscr.toFixed(2)+'x');
+      row('โครงสร้างเงินทุนและหลักประกัน','D/E '+m.deRatio.toFixed(2)+'x • LTV '+m.ltv.toFixed(2)+'%');
+      const journey = c.customerJourney;
+      if (journey && Number.isInteger(journey.type) && CJ_PRODUCTS[journey.type]) {
+        const step = cjSteps(journey.type)[journey.step];
+        row(CJ_PRODUCTS[journey.type][0],step ? step[0]+' • '+step[1].toUpperCase() : 'ครบขั้นตอน');
+      }
+      const events = Array.isArray(c.serviceEvents) ? c.serviceEvents : [];
+      if (!events.length) row('ประวัติการประสานงาน','ยังไม่มีการส่งต่อหรือจับคู่ผลิตภัณฑ์');
+      for (const event of events.slice(-50).reverse()) {
+        const from = getNpcById(event?.from), to = getNpcById(event?.to);
+        if (!from || !to) continue;
+        row(new Date(event.at).toLocaleString('th-TH'), event.product ?
+          from.pos+' • '+event.product : from.pos+' → '+to.pos+' • ชั้น '+to.floor);
+      }
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    }
+
     function renderCrmTable() {
       const query = (document.getElementById('crm-search')?.value || '').toLowerCase();
       const stageFilter = document.getElementById('crm-stage-filter')?.value || 'ALL';
@@ -4265,7 +4363,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       if (!tbody) return;
 
       const filtered = appState.cases.filter(c => {
-        const matchQuery = c.company.toLowerCase().includes(query) || c.taxId.includes(query) || c.id.toLowerCase().includes(query);
+        const matchQuery = c.company.toLowerCase().includes(query) || String(c.taxId ?? '').includes(query) || c.id.toLowerCase().includes(query);
         const matchStage = stageFilter === 'ALL' || c.stage === stageFilter;
         return matchQuery && matchStage;
       });
@@ -4279,6 +4377,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] bg-sky-500/20 text-sky-300 border border-sky-500/30">${safeChat(c.stage)}</span></td>
           <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[11px] ${c.risk === 'High Risk' ? 'bg-rose-500/20 text-rose-300' : c.risk === 'Watchlist' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${safeChat(c.risk)}</span></td>
           <td class="p-3.5 text-center space-x-1">
+            <button class="px-2 py-1 rounded bg-emerald-700" data-customer="${safeChat(c.id)}" onclick="openCustomer360(this.dataset.customer)">360°</button>
             <button onclick="qcOpen('${safeChat(c.id)}')" class="px-2 py-1 rounded bg-slate-700">Checklist</button><button onclick="jumpToWorkspace('${safeChat(c.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">วิเคราะห์</button>
             <button onclick="openCrmFormModal('${safeChat(c.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px]">แก้ไข</button>
             <button onclick="confirmDeleteCase('${safeChat(c.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-950 text-rose-300 text-[11px]">ลบ</button>
@@ -4310,11 +4409,23 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       document.getElementById('crm-form-modal').classList.add('hidden');
     }
 
+    function nextCaseId() {
+      const used = new Set(appState.cases.map(c => c.id));
+      let n = used.size + 1;
+      while (used.has('CASE-' + String(n).padStart(3, '0'))) n++;
+      return 'CASE-' + String(n).padStart(3, '0');
+    }
+
     function saveCrmCase() {
       const editId = document.getElementById('crm-edit-id').value;
       const company = document.getElementById('crm-f-name').value.trim() || 'บริษัท ไม่ระบุชื่อ จำกัด';
       const taxId = document.getElementById('crm-f-taxid').value.trim() || '0105569000000';
-      const loan = parseFloat(document.getElementById('crm-f-loan').value) || 5;
+      const amount = document.getElementById('crm-f-loan');
+      const loan = amount.value === '' ? 5 : Number(amount.value);
+      if (!Number.isFinite(loan) || loan < 0 || amount.validity.badInput) {
+        showToast('กรุณาระบุวงเงินตั้งแต่ 0 ขึ้นไป');
+        return;
+      }
       const stage = document.getElementById('crm-f-stage').value;
 
       if (editId) {
@@ -4323,7 +4434,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           appState.cases[idx] = { ...appState.cases[idx], company, taxId, loan, stage };
         }
       } else {
-        const newId = 'CASE-' + String(appState.cases.length + 1).padStart(3, '0');
+        const newId = nextCaseId();
         appState.cases.unshift({
           id: newId,
           company,
@@ -4467,7 +4578,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         <p><strong>• Proposed Covenants &amp; Recommendation (ข้อเสนอแนะและเงื่อนไขบังคับ):</strong> เห็นควร<strong>${m.recommendation}</strong> โดยกำหนดให้ผู้กู้ดำรงอัตราส่วน DSCR ไม่ต่ำกว่า 1.20x, ดำรง D/E Ratio ไม่เกิน 2.50x และเดินบัญชีหมุนเวียนหลักผ่านธนาคารกสิกรไทยไม่น้อยกว่า 70% ของรายได้รวม</p>
       `;
       document.getElementById('memo-narrative-body').innerHTML = html;
-      if (!silent) showToast('✨ AI ร่างบทวิเคราะห์ 5Cs และ Covenants เรียบร้อย');
+      if (!silent) showToast('✨ ร่างบทวิเคราะห์ 5Cs จากข้อมูลเคส และ Covenants เรียบร้อย');
     }
 
     function copyMemoToClipboard() {
