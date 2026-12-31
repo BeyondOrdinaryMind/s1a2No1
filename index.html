@@ -2327,6 +2327,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           <option value="Lead / Screening">Lead / Screening</option>
           <option value="Proposal">Proposal</option>
           <option value="Credit Review">Credit Review</option>
+          <option value="Pending BNH Endorsement">Pending BNH Endorsement</option>
           <option value="Committee Approved">Committee Approved</option>
         </select>
       </div>
@@ -2841,7 +2842,8 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
               <option value="Lead / Screening">Lead / Screening</option>
               <option value="Proposal">Proposal</option>
               <option value="Credit Review">Credit Review</option>
-              <option value="Committee Approved">Committee Approved</option>
+              <option value="Pending BNH Endorsement" disabled>Pending BNH Endorsement</option>
+          <option value="Committee Approved" disabled>Committee Approved</option>
             </select>
           </div>
         </div>
@@ -2877,6 +2879,16 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     // =========================================================================
     // 1. GLOBAL STATE & DEFAULT PORTFOLIO DATA
     // =========================================================================
+    window.bomSessionOnly = new URLSearchParams(location.search).get('private') === '1';
+    const privateValues = new Map();
+    const transientStore = {
+      getItem:key=>privateValues.get(key) ?? null,
+      setItem:(key,value)=>privateValues.set(key,String(value)),
+      removeItem:key=>privateValues.delete(key)
+    };
+    function appStorage() {
+      return window.bomSessionOnly ? transientStore : window.localStorage;
+    }
     const STORAGE_KEY = 'kbank_vb_s1a2_ro_edition_v2';
 
     const DEFAULT_CASES = [
@@ -3006,7 +3018,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     function loadState() {
       try {
         if (window.bomSessionOnly) return;
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = appStorage().getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.cases) && parsed.cases.length > 0) {
@@ -3021,7 +3033,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     function saveState() {
       try {
         if (window.bomSessionOnly) return;
-        const stored = JSON.parse(JSON.stringify(appState)); if(stored.kpi) delete stored.kpi.apiKey; localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+        const stored = JSON.parse(JSON.stringify(appState)); if(stored.kpi) delete stored.kpi.apiKey; appStorage().setItem(STORAGE_KEY, JSON.stringify(stored));
       } catch (e) {
         console.warn('State save warning', e); showToast('บันทึกข้อมูลไม่สำเร็จ กรุณาสำรองข้อมูล');
       }
@@ -4022,6 +4034,21 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
 
     function safeChat(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
     // Only explicit workflow buttons can mutate a case. Model output is display-only.
+    function creditInputs(c) {
+      return JSON.stringify([c.company,c.taxId,c.loan,c.revenue,c.ebitda,c.taxCapex,c.rate,c.tenor,
+        c.existingDebt,c.collateral,c.totalDebt,c.equity,c.ca,c.cl,c.dio,c.dso,c.dpo]);
+    }
+
+    function invalidateReview(c) {
+      if (c.workflow) {
+        c.workflow.analyzed = false;
+        c.workflow.pendingEndorsement = false;
+        delete c.workflow.reviewInputs;
+      }
+      if (['Committee Approved','Pending BNH Endorsement'].includes(c.stage)) c.stage = 'Credit Review';
+      if (c.id === appState.activeCaseId && c.workflow?.proposed) updateMissionProgress(3);
+    }
+
     function phase2Reply(npc,c,m,who,text) {
       const t = String(text).trim();
       const act=npc.actions[0];
@@ -4031,10 +4058,15 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         c.workflow=c.workflow||{};
         if(act==='advise5c' && !c.workflow.screened) return 'กรุณาคัดกรองเคสนี้กับ CSO ก่อน';
         if(act==='analyze' && !c.workflow.proposed) return 'กรุณานำเสนอเคสนี้กับ RM ก่อน';
+        if (['approve','endorse'].includes(act) && c.workflow.analyzed && c.workflow.reviewInputs !== creditInputs(c)) {
+          invalidateReview(c);
+          saveState();
+          return 'ข้อมูลเปลี่ยนแปลง กรุณาส่งให้ CA วิเคราะห์ใหม่';
+        }
         if(['approve','endorse'].includes(act) && (!c.workflow.screened || !c.workflow.proposed || !c.workflow.analyzed)) return 'เคสนี้ยังผ่านขั้นตอนไม่ครบ';
         if(['approve','endorse'].includes(act) && c.stage==='Committee Approved') return 'เคสนี้ได้รับอนุมัติจำลองแล้ว';
         if(act==='screen') c.workflow.screened=true;
-        if(act==='advise5c') c.workflow.proposed=true;
+
         const result=runNpcRules(npc,c,m,who); saveState(); return result.replace(/\*\*/g,'');
       }
       return 'ไม่พบคำสั่งงาน';
@@ -4044,22 +4076,22 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       const step = () => appState.missionStep;
       const adv = n => { if (step() < n) updateMissionProgress(n); };
       c.workflow = c.workflow || {};
-      if (act === 'screen') { adv(2); return `รับเรื่อง **${c.company}** (วงเงิน ${c.loan} ลบ.) แล้วค่ะคุณ ${who} ✅ ออกใบส่งต่อ ให้ขึ้น **บันไดชั้น 2** พบ **พิมพ์ลดา (RM)** ค่ะ`; }
-      if (act === 'advise5c') { if (step() < 2) return 'ต้องผ่านการคัดกรองที่ **นภัสสร (CSO)** ชั้น 1 ก่อนนะคะ'; adv(3); return `สรุป 5Cs ของ **${c.company}** (วงเงิน ${c.loan} ลบ. / หลักประกัน ${c.collateral} ลบ.) แล้วค่ะ ส่งเข้า **Credit Analysis Zone** ให้ **กิตติมา (CA)** เดินไปทางขวาได้เลย`; }
+      if (act === 'screen') { adv(2); return `รับเรื่อง **${c.company}** (วงเงิน ${c.loan} ลบ.) แล้วค่ะคุณ ${who} ✅ ออกใบส่งต่อ ให้ขึ้น **บันไดชั้น 2** พบ **${getNpcById('rm').name} (RM)** ค่ะ`; }
+      if (act === 'advise5c') { if (!c.workflow.screened) return 'กรุณาพบ CSO ก่อน'; c.workflow.proposed = true; adv(3); return `สรุป 5Cs ของ **${c.company}** (วงเงิน ${c.loan} ลบ. / หลักประกัน ${c.collateral} ลบ.) แล้วค่ะ ส่งเข้า **Credit Analysis Zone** ให้ **${getNpcById('ca').name} (CA)** เดินไปทางขวาได้เลย`; }
       if (act === 'analyze') {
         if (!qaReady(c)) return 'ยังไม่พร้อมส่งวิเคราะห์: กรุณาตรวจ Checklist และแก้ไขรายการค้างก่อน';
-        if (step() < 3) return 'เคสยังไม่ผ่าน RM ค่ะ ไปพบ **พิมพ์ลดา (RM)** ชั้น 2 ก่อน';
-        const ok = m.stressDscr >= 1.20; c.workflow.analyzed = true; adv(4);
-        return `วิเคราะห์ **${c.company}**:\n• Base DSCR ${m.baseDscr.toFixed(2)}x | Stress DSCR ${m.stressDscr.toFixed(2)}x (${ok ? 'ผ่าน ≥1.20x ✅' : 'ต่ำกว่าเกณฑ์ ⚠️'})\n• LTV ${m.ltv.toFixed(1)}% | D/E ${m.deRatio.toFixed(2)}x → **Grade ${m.grade}**\nนี่เป็นความเห็น CA ไม่ใช่การอนุมัติ — เสนอ **BM (สมศรี) ชั้น 1** ต่อค่ะ`;
+        if (!c.workflow.proposed) return 'เคสยังไม่ผ่าน RM ชั้น 2';
+        const ok = m.stressDscr >= 1.20; c.workflow.analyzed = true; c.workflow.reviewInputs = creditInputs(c); adv(4);
+        return `วิเคราะห์ **${c.company}**:\n• Base DSCR ${m.baseDscr.toFixed(2)}x | Stress DSCR ${m.stressDscr.toFixed(2)}x (${ok ? 'ผ่าน ≥1.20x ✅' : 'ต่ำกว่าเกณฑ์ ⚠️'})\n• LTV ${m.ltv.toFixed(1)}% | D/E ${m.deRatio.toFixed(2)}x → **Grade ${m.grade}**\nนี่เป็นความเห็น CA ไม่ใช่การอนุมัติ — เสนอ **${getNpcById('bm').name} (BM) ชั้น 1** ต่อค่ะ`;
       }
       if (act === 'approve' || act === 'endorse') {
         if (!qaReady(c)) return 'ยังไม่พร้อมเสนออนุมัติจำลอง: กรุณาตรวจ Checklist ก่อน';
         const log = (by, res) => { (c.approvalLog = c.approvalLog || []).push({ by, res, at: new Date().toISOString() }); };
-        if (!c.workflow.analyzed || step() < 4) return `ยังอนุมัติไม่ได้ครับ — เคสต้องผ่าน CSO → RM → CA ก่อน (ขั้นตอนอนุมัติจำลอง)`;
+        if (!c.workflow.analyzed) return `ยังอนุมัติไม่ได้ครับ — เคสต้องผ่าน CSO → RM → CA ก่อน (ขั้นตอนอนุมัติจำลอง)`;
         if (m.grade !== 'A' && m.grade !== 'B') { log(npc.pos, 'declined'); return `⚠️ **Grade ${m.grade}** (Stress DSCR ${m.stressDscr.toFixed(2)}x) ยังไม่อนุมัติ — กลับไปปรับโครงสร้างกับ CA ก่อนครับ`; }
         if (act === 'approve') {
           if (Number(c.loan) > BM_LIMIT_MB) { c.workflow.pendingEndorsement = true; c.stage = 'Pending BNH Endorsement'; log('BM', 'recommended'); saveState(); refreshAllViews();
-            return `วงเงิน ${c.loan} ลบ. เกินอำนาจ BM (${BM_LIMIT_MB} ลบ. จำลอง) ผม **เห็นชอบ** แล้วแต่ต้องให้ **อดิศักดิ์ (BNH) ชั้น 4** รับรองก่อนครับ`; }
+            return `วงเงิน ${c.loan} ลบ. เกินอำนาจ BM (${BM_LIMIT_MB} ลบ. จำลอง) ผม **เห็นชอบ** แล้วแต่ต้องให้ **${getNpcById('bnh').name} (BNH) ชั้น 4** รับรองก่อนครับ`; }
           c.workflow.pendingEndorsement = false; c.stage = 'Committee Approved'; log('BM', 'approved'); updateMissionProgress(5); saveState(); refreshAllViews();
           return `🎉 **อนุมัติ** ${c.company} วงเงิน ${c.loan} ลบ. (Grade ${m.grade})${m.grade === 'B' ? ' แบบมี Covenant DSCR ≥ 1.20x' : ''} สถานะ **Committee Approved**`;
         }
@@ -4427,11 +4459,18 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         return;
       }
       const stage = document.getElementById('crm-f-stage').value;
+      const existing = appState.cases.find(item => item.id===editId);
+      if (['Committee Approved','Pending BNH Endorsement'].includes(stage) && stage !== existing?.stage) {
+        showToast('กรุณาดำเนินการผ่านขั้นตอนอนุมัติของ BM และ BNH');
+        return;
+      }
 
       if (editId) {
         const idx = appState.cases.findIndex(x => x.id === editId);
         if (idx !== -1) {
-          appState.cases[idx] = { ...appState.cases[idx], company, taxId, loan, stage };
+          const previous = creditInputs(existing);
+          Object.assign(existing,{company,taxId,loan,stage});
+          if (previous !== creditInputs(existing)) invalidateReview(existing);
         }
       } else {
         const newId = nextCaseId();
@@ -4510,6 +4549,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
 
     function recalcWorkspace() {
       const c = getActiveCase();
+      const previous = creditInputs(c);
       c.revenue = parseFloat(document.getElementById('ws-revenue').value) || 0;
       c.ebitda = parseFloat(document.getElementById('ws-ebitda').value) || 0;
       c.taxCapex = parseFloat(document.getElementById('ws-tax-capex').value) || 0;
@@ -4526,6 +4566,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       c.dso = parseFloat(document.getElementById('ws-dso').value) || 0;
       c.dpo = parseFloat(document.getElementById('ws-dpo').value) || 0;
       c.notes = document.getElementById('ws-notes').value;
+      if (previous !== creditInputs(c)) invalidateReview(c);
 
       saveState();
       updateWorkspaceOutputs(c);
@@ -4744,7 +4785,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     }
 
     function resetDemoData() {
-      if (!window.bomSessionOnly) localStorage.removeItem(STORAGE_KEY);
+      if (!window.bomSessionOnly) appStorage().removeItem(STORAGE_KEY);
       appState.cases = JSON.parse(JSON.stringify(DEFAULT_CASES));
       appState.activeCaseId = 'CASE-001';
       appState.playerProfile.configured = false;
@@ -4759,7 +4800,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     // =========================================================================
     window.addEventListener('resize', resizeCanvas);
     window.onload = function () {
-      window.bomSessionOnly = new URLSearchParams(location.search).get("private") === "1";
+
       loadState();
       resizeCanvas();
       refreshAllViews();
@@ -5076,14 +5117,30 @@ function validateBackup(raw){
  const ids=new Set();for(const c of obj.cases){if(!plain(c)||typeof c.id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(c.id)||ids.has(c.id)||typeof c.company!=='string'||!c.company.trim())throw Error('รหัสหรือชื่อลูกค้าไม่ถูกต้อง');ids.add(c.id);for(const k of ['revenue','ebitda','taxCapex','loan','rate','tenor','existingDebt','collateral','totalDebt','equity','ca','cl','dio','dso','dpo'])if(typeof c[k]!=='number'||!Number.isFinite(c[k]))throw Error('ตัวเลขไม่ถูกต้อง: '+k);if(c.tenor<=0||c.loan<0||c.rate<0)throw Error('เงื่อนไขวงเงินไม่ถูกต้อง');if(c.qualificationChecklist){const d=c.qualificationChecklist;if(!plain(d)||!['flags','docs','qual'].every(k=>plain(d[k])))throw Error('Checklist ไม่ถูกต้อง');}}
  if(!plain(obj.playerProfile)||typeof obj.playerProfile.name!=='string'||!plain(obj.kpi))throw Error('ข้อมูลโปรไฟล์ไม่ครบ');if(!ids.has(obj.activeCaseId))obj.activeCaseId=obj.cases[0].id;delete obj.kpi.apiKey;return obj;
 }
-async function restoreBackup(input){const status=document.getElementById('backup-status');try{const file=input.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('ไฟล์เกิน 5 MB');const next=validateBackup(await file.text());if(!confirm('กู้คืน '+next.cases.length+' เคส และแทนที่ข้อมูลปัจจุบัน?'))return;const candidate=migrateState(next);localStorage.setItem(STORAGE_KEY+'.recovery',JSON.stringify(backupSnapshot(appState)));localStorage.setItem(STORAGE_KEY,JSON.stringify(candidate));appState=candidate;status.textContent='กู้คืนสำเร็จ กำลังโหลดใหม่';location.reload();}catch(e){status.textContent='กู้คืนไม่สำเร็จ: '+e.message;}finally{input.value='';}}
+function restoreInMemory(candidate,status) {
+  const before = appState;
+  try {
+    closeDialogue();
+    chatHistories = {};
+    appState = candidate;
+    setFloor(candidate.currentFloor || 1);
+    updateMissionProgress(candidate.missionStep || 1);
+    refreshAllViews();
+    status.textContent='กู้คืนในหน่วยความจำแล้ว ข้อมูลจะหายเมื่อโหลดหน้าใหม่';
+  } catch(e) {
+    appState = before;
+    refreshAllViews();
+    throw e;
+  }
+}
+async function restoreBackup(input){const status=document.getElementById('backup-status');try{const file=input.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('ไฟล์เกิน 5 MB');const next=validateBackup(await file.text());if(!confirm('กู้คืน '+next.cases.length+' เคส และแทนที่ข้อมูลปัจจุบัน?'))return;const candidate=migrateState(next);if(window.bomSessionOnly)return restoreInMemory(candidate,status);appStorage().setItem(STORAGE_KEY+'.recovery',JSON.stringify(backupSnapshot(appState)));appStorage().setItem(STORAGE_KEY,JSON.stringify(candidate));appState=candidate;status.textContent='กู้คืนสำเร็จ กำลังโหลดใหม่';location.reload();}catch(e){status.textContent='กู้คืนไม่สำเร็จ: '+e.message;}finally{input.value='';}}
 </script><script>
 function secBytes(a){return Array.from(a);}
 async function secKey(password,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
 async function secEncrypt(raw,password){if(password.length<12)throw Error('รหัสผ่านอย่างน้อย 12 ตัวอักษร');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const key=await secKey(password,salt);return {format:'BOM-encrypted-v1',salt:secBytes(salt),iv:secBytes(iv),data:secBytes(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(raw))))};}
 async function secDecrypt(obj,password){const valid=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=255);if(obj.format!=='BOM-encrypted-v1'||!valid(obj.salt,16)||!valid(obj.iv,12)||!Array.isArray(obj.data)||obj.data.length>5000000||!valid(obj.data,obj.data.length))throw Error('รูปแบบไฟล์ไม่ถูกต้อง');const key=await secKey(password,new Uint8Array(obj.salt));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(obj.iv)},key,new Uint8Array(obj.data)));}
 async function secExport(){try{if(!globalThis.crypto?.subtle)throw Error('ต้องเปิดผ่าน HTTPS หรือ localhost');const p=document.getElementById('sec-pass').value;const data=await secEncrypt(JSON.stringify(backupSnapshot(appState)),p);const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='BOM-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);document.getElementById('sec-status').textContent='สร้างไฟล์เข้ารหัสแล้ว';}catch(e){document.getElementById('sec-status').textContent=e.message;}finally{document.getElementById('sec-pass').value='';}}
-async function secRestore(input){try{const f=input.files[0];if(!f)return;if(f.size>22000000)throw Error('ไฟล์ใหญ่เกินกำหนด');const raw=await secDecrypt(JSON.parse(await f.text()),document.getElementById('sec-pass').value);const next=validateBackup(raw);if(!confirm('แทนที่ข้อมูลปัจจุบันด้วย '+next.cases.length+' เคส?'))return;const candidate=migrateState(next);localStorage.setItem(STORAGE_KEY+'.recovery',JSON.stringify(backupSnapshot(appState)));localStorage.setItem(STORAGE_KEY,JSON.stringify(candidate));location.reload();}catch(e){document.getElementById('sec-status').textContent='กู้คืนไม่สำเร็จ: ตรวจรหัสผ่านและไฟล์ ('+e.message+')';}finally{input.value='';document.getElementById('sec-pass').value='';}}
+async function secRestore(input){try{const f=input.files[0];if(!f)return;if(f.size>22000000)throw Error('ไฟล์ใหญ่เกินกำหนด');const raw=await secDecrypt(JSON.parse(await f.text()),document.getElementById('sec-pass').value);const next=validateBackup(raw);if(!confirm('แทนที่ข้อมูลปัจจุบันด้วย '+next.cases.length+' เคส?'))return;const candidate=migrateState(next);if(window.bomSessionOnly)return restoreInMemory(candidate,document.getElementById('sec-status'));appStorage().setItem(STORAGE_KEY+'.recovery',JSON.stringify(backupSnapshot(appState)));appStorage().setItem(STORAGE_KEY,JSON.stringify(candidate));location.reload();}catch(e){document.getElementById('sec-status').textContent='กู้คืนไม่สำเร็จ: ตรวจรหัสผ่านและไฟล์ ('+e.message+')';}finally{input.value='';document.getElementById('sec-pass').value='';}}
 const secPanel=document.createElement('section');secPanel.className='glass-panel rounded-xl p-4 space-y-3';secPanel.innerHTML='<h2 class="font-bold">V8.0 — Encrypted Backup</h2><p class="text-xs">AES-GCM 256 / PBKDF2 600,000 รอบ • รหัสผ่านหายจะกู้คืนไม่ได้ • ข้อมูลในเครื่องและไฟล์ JSON ปกติยังไม่เข้ารหัส</p><input id="sec-pass" type="password" autocomplete="new-password" placeholder="รหัสผ่านอย่างน้อย 12 ตัว" class="bg-slate-900 p-2 rounded w-full"><button onclick="secExport()" class="bg-emerald-700 p-2 rounded">สำรองแบบเข้ารหัส</button> <button onclick="document.getElementById(\'sec-file\').click()" class="bg-slate-700 p-2 rounded">กู้คืนไฟล์เข้ารหัส</button><input id="sec-file" type="file" accept=".json" hidden onchange="secRestore(this)"><p id="sec-status" role="status"></p>';document.getElementById('tab-setup').append(secPanel);
 </script><script>const acceptancePanel=document.createElement('section');acceptancePanel.className='glass-panel rounded-xl p-4 space-y-2';acceptancePanel.innerHTML='<h2 class="font-bold">V8.0 — Acceptance checklist</h2><p>ผลทดสอบสูตรและกฎเอกสาร 11/11 ผ่าน (Node.js) • ยังไม่ผ่านการยืนยัน E2E</p><p>รายการทดสอบบนอุปกรณ์จริง (ไม่ใช่ผลทดสอบอัตโนมัติ)</p>';for(const label of ['เปิดเกมและเดินครบ 3 ชั้น','สนทนา NPC และส่งต่อ','CRM เพิ่ม/แก้ไข/เปิดเคส','Workspace และ Credit Memo','Watchlist และ KPI','Business Use Cases 20 รายการ','Scenario และบันทึกผล','Customer Journey','Checklist และการระงับส่งต่อ','สำรองและกู้คืน JSON/เข้ารหัส','เปิดใหม่และตรวจข้อมูลบน iPhone/PC']){const row=document.createElement('label');row.className='flex gap-2 items-center';const cb=document.createElement('input');cb.type='checkbox';row.append(cb,document.createTextNode(label));acceptancePanel.append(row);}document.getElementById('tab-setup').append(acceptancePanel);</script><script>
 // Original cel-shaded sprite renderer; cached raster sprites, no external assets.
@@ -5137,7 +5194,7 @@ function r8Render(){const r=r8State(),h=document.getElementById('r8-content');h.
 function r8Map(){const c=document.getElementById('r8-map'),g=c.getContext('2d'),sx=300/GRID_W,sy=200/GRID_H;g.clearRect(0,0,320,220);g.fillStyle='#203d39';g.fillRect(10,10,300,200);for(const o of FLOOR_OBJECTS[currentFloor]||[]){g.fillStyle=o.isStair?'#c5a65e':'#52736e';g.fillRect(10+o.x*sx,10+o.y*sy,o.w*sx,o.h*sy)}for(const n of NPCS.filter(n=>n.floor===currentFloor)){if(!Number.isFinite(n.x)||!Number.isFinite(n.y))continue;g.fillStyle='#72d9b0';g.beginPath();g.arc(10+n.x*sx,10+n.y*sy,4,0,7);g.fill();g.font='10px sans-serif';g.fillText(n.pos,10+n.x*sx+5,10+n.y*sy)}g.fillStyle='#ffd66b';g.beginPath();g.arc(10+player.gx*sx,10+player.gy*sy,5,0,7);g.fill();}
 function r8Open(){r8Render();document.getElementById('r8-dialog').showModal()}
 const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJourney,step=j?.step;r8Advance();if(j&&j.step>step){r8Award(r8State(),JSON.stringify([c.id,j.type,step]),r8Day());saveState()}};
-</script><script>(function(){const b=document.createElement('div');b.style.cssText='position:fixed;bottom:0;left:0;z-index:90;background:#064e3b;color:white;padding:4px 10px;font:11px system-ui;pointer-events:none';function update(){b.textContent='B.O.M. V8.0 • '+(navigator.onLine?'ONLINE':'OFFLINE')+' • ข้อมูลอยู่ในเครื่องนี้';}document.body.append(b);update();addEventListener('online',update);addEventListener('offline',update);})();</script><script>window.addEventListener('load',()=>{const panel=document.createElement('section');panel.style.cssText='padding:12px;border:1px solid #008b53;border-radius:8px;margin:12px';const h=document.createElement('strong');h.textContent='Privacy mode — '+(window.bomSessionOnly?'Session only (ไม่บันทึกลงเครื่อง)':'Local (เก็บในเครื่องนี้)');panel.append(h);const t=document.createElement('p');t.textContent='โหมด Session only ไม่อ่านหรือเขียน Local Storage เดิม ต้องส่งออกไฟล์สำรองเข้ารหัสก่อนปิดหน้า ข้อมูลที่เคยบันทึกไว้จะไม่ถูกลบ';panel.append(t);const b=document.createElement('button');b.textContent=window.bomSessionOnly?'กลับโหมด Local demo':'เปิดโหมด Session only';b.style.cssText='padding:8px;background:#007e4d;color:white;border-radius:6px';b.onclick=()=>{if(!confirm('การเปลี่ยนโหมดจะโหลดหน้าใหม่ กรุณาสำรองข้อมูลก่อน ต้องการดำเนินการหรือไม่?'))return;const u=new URL(location.href);if(window.bomSessionOnly)u.searchParams.delete('private');else u.searchParams.set('private','1');location.href=u.href;};panel.append(b);const host=document.getElementById('tab-kpi')||document.getElementById('kpi')||document.body;host.prepend(panel);});</script><script>
+</script><script>(function(){const b=document.createElement('div');b.style.cssText='position:fixed;bottom:0;left:0;z-index:90;background:#064e3b;color:white;padding:4px 10px;font:11px system-ui;pointer-events:none';function update(){b.textContent='B.O.M. V8.0 • '+(navigator.onLine?'ONLINE':'OFFLINE')+(window.bomSessionOnly?' • เฉพาะเซสชัน':' • ข้อมูลอยู่ในเครื่องนี้');}document.body.append(b);update();addEventListener('online',update);addEventListener('offline',update);})();</script><script>window.addEventListener('load',()=>{const panel=document.createElement('section');panel.style.cssText='padding:12px;border:1px solid #008b53;border-radius:8px;margin:12px';const h=document.createElement('strong');h.textContent='Privacy mode — '+(window.bomSessionOnly?'Session only (ไม่บันทึกลงเครื่อง)':'Local (เก็บในเครื่องนี้)');panel.append(h);const t=document.createElement('p');t.textContent='โหมด Session only ไม่อ่านหรือเขียน Local Storage เดิม ต้องส่งออกไฟล์สำรองเข้ารหัสก่อนปิดหน้า ข้อมูลที่เคยบันทึกไว้จะไม่ถูกลบ';panel.append(t);const b=document.createElement('button');b.textContent=window.bomSessionOnly?'กลับโหมด Local demo':'เปิดโหมด Session only';b.style.cssText='padding:8px;background:#007e4d;color:white;border-radius:6px';b.onclick=()=>{if(!confirm('การเปลี่ยนโหมดจะโหลดหน้าใหม่ กรุณาสำรองข้อมูลก่อน ต้องการดำเนินการหรือไม่?'))return;const u=new URL(location.href);if(window.bomSessionOnly)u.searchParams.delete('private');else u.searchParams.set('private','1');location.href=u.href;};panel.append(b);const host=document.getElementById('tab-kpi')||document.getElementById('kpi')||document.body;host.prepend(panel);});</script><script>
 (function () {
   'use strict';
   const $ = id => document.getElementById(id), n = v => parseFloat(v) || 0;
@@ -5450,7 +5507,7 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
   const OK = { gender: ['male', 'female'], body: ['slim', 'regular', 'broad'], hair: ['short', 'long', 'pony', 'bob', 'bun', 'spiky', 'side', 'bald'], upperFace: ['none', 'glasses', 'sunglasses'], middleFace: ['none', 'freckles', 'blush', 'mask'], lowerFace: ['none', 'beard', 'mustache'], shirt: ['shirt', 'blazer', 'security', 'apron', 'tee'], pants: ['trousers', 'skirt', 'shorts'], shoes: ['formal', 'sneakers', 'boots'], accessory: ['none', 'tie', 'badge', 'lanyard', 'necklace', 'watch', 'earrings'], effect: ['none', 'aura', 'sparkle'] };
   const HEX = /^#[0-9a-fA-F]{6}$/, COLS = ['skin', 'hairColor', 'shirtColor', 'pantsColor', 'shoeColor', 'accessColor'];
   function cleanCfg(o) { if (!o || typeof o !== 'object') return null; const c = {}; for (const k in OK) { if (!OK[k].includes(o[k])) return null; c[k] = o[k]; } for (const k of COLS) { if (!HEX.test(o[k])) return null; c[k] = o[k]; } ['tie', 'badge', 'watch', 'earrings'].forEach(k => { c[k] = !!o[k]; }); c.cap = HEX.test(o.cap) ? o.cap : null; c.bag = o.bag === 3 ? 3 : 0; return c; }
-  let CUSTOM = null; try { CUSTOM = cleanCfg(JSON.parse(localStorage.getItem('bom_char_cfg_full'))); } catch (e) { }
+  let CUSTOM = null; try { CUSTOM = cleanCfg(JSON.parse(appStorage().getItem('bom_char_cfg_full'))); } catch (e) { }
   const extraNow = () => { const v = id => (document.getElementById(id) || {}).value; return { middleFace: v('look-middleFace') || 'none', lowerFace: v('look-lowerFace') || 'none', effect: v('look-effect') || 'none' }; };
   function appToCfg(a, gd) {
     const t = TOP[a.outfit] || TOP[0], fem = gd === 'female', O = a.outfit, x = extraNow();
@@ -5594,6 +5651,40 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
   const stepDt = () => { const n = performance.now(), d = lastT ? (n - lastT) / 16.667 : 1; lastT = n; return dbg.dt || Math.max(.3, Math.min(3, d)); };
   const angD = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   const npcAng = (n, t) => (n._a = n._a === undefined ? t : n._a + angD(n._a, t) * .18);
+  // Quarter-tile search anchored on the player's exact position. A blocked
+  // destination resolves to the closest reachable point on the same floor.
+  function findRoute(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return [];
+    const root = {x:player.gx,y:player.gy,i:0,j:0};
+    const queue = [root], visited = new Set(['0,0']);
+    const distance = p => Math.hypot(x-p.x,y-p.y);
+    let best = root;
+    for (let head=0;head<queue.length;head++) {
+      const p = queue[head];
+      if (distance(p)<distance(best)) best=p;
+      if (distance(best)<.18) break;
+      for (const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+        const i=p.i+di,j=p.j+dj,key=i+','+j;
+        if (visited.has(key)) continue;
+        const nx=root.x+i/4,ny=root.y+j/4;
+        if (isBlocked(nx,ny) || (di&&dj&&(isBlocked(nx,p.y)||isBlocked(p.x,ny)))) continue;
+        visited.add(key);
+        queue.push({i,j,x:nx,y:ny,parent:p});
+      }
+    }
+    const route=[];
+    for(let p=best;p.parent;p=p.parent) route.push({x:p.x,y:p.y});
+    return route.reverse();
+  }
+  let waypoints=[];
+  function navigate(x,y) {
+    waypoints=findRoute(x,y);
+    const end=waypoints.at(-1);
+    player.targetX=end?.x ?? null;
+    player.targetY=end?.y ?? null;
+    player.stuck=0;
+    sitting=false;
+  }
   window.updateGamePhysics = function () {
     if (!vis()) return; const DT = stepDt();
     const k = keysPressed, sy = Math.sin(yaw), cy = Math.cos(yaw);
@@ -5601,11 +5692,22 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     if (k.q) yaw -= .03; if (k.r) yaw += .03;
     if (Math.hypot(joyVec.x, joyVec.y) > .15) { fwd = -joyVec.y; rt = joyVec.x; }
     let vx = -sy * fwd + cy * rt, vz = -cy * fwd - sy * rt, moved = false;
+    let remaining=Infinity;
     if (fwd || rt) { player.targetX = player.targetY = null; sitting = false; }
-    else if (player.targetX !== null) { const dx = player.targetX - player.gx, dz = player.targetY - player.gy, d = Math.hypot(dx, dz); if (d < .12) player.targetX = player.targetY = null; else { vx = dx / d; vz = dz / d; } }
+    if (player.targetX===null) waypoints=[];
+    else {
+      const point=waypoints[0] || {x:player.targetX,y:player.targetY};
+      const dx=point.x-player.gx,dz=point.y-player.gy;
+      remaining=Math.hypot(dx,dz);
+      if (remaining>1e-6) { vx=dx/remaining; vz=dz/remaining; }
+      else {
+        waypoints.shift();
+        if (!waypoints.length) player.targetX=player.targetY=null;
+      }
+    }
     const L = Math.hypot(vx, vz);
     if (L > 0) {
-      const sp = player.speed * DT * Math.min(1, L) * (k.Shift ? 1.7 : 1), nx = player.gx + vx / L * sp, nz = player.gy + vz / L * sp;
+      const sp = Math.min(remaining,player.speed * DT * Math.min(1, L) * (k.Shift ? 1.7 : 1)), nx = player.gx + vx / L * sp, nz = player.gy + vz / L * sp;
       const ox = player.gx, oz = player.gy; if (!isBlocked(nx, player.gy)) player.gx = nx; if (!isBlocked(player.gx, nz)) player.gy = nz; moved = Math.hypot(player.gx - ox, player.gy - oz) > 1e-4;
       if (moved) { player.face = (player.face || 0) + angD(player.face || 0, Math.atan2(vx, vz)) * Math.min(1, .4 * DT); player.bobPhase += (k.Shift ? .45 : .3) * DT; player.stuck = 0; } else if (player.targetX !== null && ++player.stuck > 20) player.targetX = player.targetY = null;
     }
@@ -5623,8 +5725,8 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     if (pd && pd.id === e.pointerId) {
       if (tap && !pd.m && LC) { const r = cv.getBoundingClientRect(), g = LC.ray(e.clientX - r.left, e.clientY - r.top);
         if (g) { const npc = NPCS.find(n => n.floor === currentFloor && Math.hypot(g[0] - n.gx, g[1] - n.gy) < 1.1);
-          if (npc) { player.targetX = npc.gx; player.targetY = npc.gy + .9; openNpcDialogue(npc); }
-          else if (g[0] > .6 && g[0] < GRID_W - .6 && g[1] > .6 && g[1] < GRID_H - .6) { player.targetX = g[0]; player.targetY = g[1]; sitting = false; } } }
+          if (npc) { navigate(npc.gx,npc.gy + .9); openNpcDialogue(npc); }
+          else if (g[0] > .6 && g[0] < GRID_W - .6 && g[1] > .6 && g[1] < GRID_H - .6) { navigate(g[0],g[1]); } } }
       pd = null; } };
   cv.addEventListener('pointerup', e => endPtr(e, true), true); cv.addEventListener('pointercancel', e => endPtr(e, false), true);
   cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(6, Math.min(20, dist + e.deltaY * .01)); }, { passive: false });
@@ -5675,10 +5777,10 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     ring = new THREE.Mesh(new THREE.RingGeometry(.55, .62, 32), new THREE.MeshBasicMaterial({ color: 0xf59e0b })); ring.rotation.x = -Math.PI / 2; SC.add(ring);
     tmark = new THREE.Mesh(new THREE.RingGeometry(.18, .26, 24), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); tmark.rotation.x = -Math.PI / 2; SC.add(tmark);
     plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); rcast = new THREE.Raycaster();    GL = true; perf.level = perf.mode === 'high' ? 2 : perf.mode === 'low' ? 0 : (innerWidth < 600 ? 1 : 2); qApply();
-  }  const perf = { last: 0, ema: 60, low: 0, high: 0, cool: 0, level: 2, mode: (() => { try { return localStorage.getItem('bom_quality') || 'auto'; } catch (e) { return 'auto'; } })() };
+  }  const perf = { last: 0, ema: 60, low: 0, high: 0, cool: 0, level: 2, mode: (() => { try { return appStorage().getItem('bom_quality') || 'auto'; } catch (e) { return 'auto'; } })() };
   function qApply() { if (!GL) return; const dpr = Math.min(window.devicePixelRatio || 1, 1.5), pr = [1, Math.min(1.25, dpr), dpr][perf.level]; R.setPixelRatio(pr); sun.castShadow = perf.level > 0;
     const sz = perf.level === 2 && innerWidth >= 600 ? 2048 : 1024; if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
-  function qSet(m) { perf.mode = m; try { localStorage.setItem('bom_quality', m); } catch (e) { } perf.level = m === 'high' ? 2 : m === 'low' ? 0 : (innerWidth < 600 ? 1 : 2); perf.low = perf.high = 0; qApply(); }
+  function qSet(m) { perf.mode = m; try { appStorage().setItem('bom_quality', m); } catch (e) { } perf.level = m === 'high' ? 2 : m === 'low' ? 0 : (innerWidth < 600 ? 1 : 2); perf.low = perf.high = 0; qApply(); }
   function perfTick(now) { if (perf.last) { const dt = now - perf.last; if (dt > 0 && dt < 1000) { perf.ema += (1000 / dt - perf.ema) * .08;
     if (perf.mode === 'auto' && now > perf.cool) { if (perf.ema < 26) { if (++perf.low > 45 && perf.level > 0) { perf.level--; perf.low = 0; perf.cool = now + 3000; qApply(); } } else perf.low = 0;
       if (perf.ema > 56 && perf.level < 2) { if (++perf.high > 600) { perf.level++; perf.high = 0; perf.cool = now + 8000; qApply(); } } else perf.high = 0; } } } perf.last = now; }
@@ -5734,16 +5836,16 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
     lookChange();
   }
   const selG = window.selectPlayerGender; window.selectPlayerGender = function (gd, u) { selG(gd, u); fillOpts(gd); };
-  const FK = 'bom_fav_looks', favs = () => { try { return JSON.parse(localStorage.getItem(FK)) || []; } catch (e) { return []; } };
-  window.favSave = () => { lookChange(); const f = favs(); f.unshift({ g: appState.playerProfile.gender, a: { ...lookDraft } }); try { localStorage.setItem(FK, JSON.stringify(f.slice(0, 3))); showToast('⭐ บันทึกชุดโปรดแล้ว (เก็บ 3 ชุดล่าสุด)'); } catch (e) { showToast('บันทึกไม่ได้ในโหมดส่วนตัว'); } };
+  const FK = 'bom_fav_looks', favs = () => { try { return JSON.parse(appStorage().getItem(FK)) || []; } catch (e) { return []; } };
+  window.favSave = () => { lookChange(); const f = favs(); f.unshift({ g: appState.playerProfile.gender, a: { ...lookDraft } }); try { appStorage().setItem(FK, JSON.stringify(f.slice(0, 3))); showToast('⭐ บันทึกชุดโปรดแล้ว (เก็บ 3 ชุดล่าสุด)'); } catch (e) { showToast('บันทึกไม่ได้ในโหมดส่วนตัว'); } };
   window.favLoad = i => { const f = favs()[i]; if (!f) { showToast('ยังไม่มีชุดโปรดช่องนี้'); return; } window.selectPlayerGender(f.g); for (const k in lookLimits) { const el = document.getElementById('look-' + k); if (el) el.value = f.a[k] || 0; } lookChange(); };
   grid.parentElement.insertAdjacentHTML('beforeend', '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px"><button type="button" onclick="lookRandom()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600">🎲 สุ่มตัวละคร</button><button type="button" onclick="favSave()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-amber-500/50">⭐ บันทึกชุดโปรด</button><button type="button" onclick="favLoad(0)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">⭐1</button><button type="button" onclick="favLoad(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">⭐2</button><button type="button" onclick="favLoad(2)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">⭐3</button></div>');
   if (!document.getElementById('look-lowerFace')) grid.insertAdjacentHTML('beforeend', ['middleFace|ใบหน้าส่วนกลาง|none:ไม่มี,freckles:กระ,blush:แก้มแดง,mask:หน้ากากอนามัย', 'lowerFace|หนวดเครา (ชาย)|none:ไม่มี,beard:เครา,mustache:หนวด', 'effect|เอฟเฟกต์|none:ไม่มี,aura:ออร่า,sparkle:ประกาย'].map(s => { const [id, lb, o] = s.split('|'); return `<label>${lb}<select id="look-${id}" class="w-full bg-slate-900 p-2 rounded">${o.split(',').map(x => { const [v, t] = x.split(':'); return `<option value="${v}">${t}</option>`; }).join('')}</select></label>`; }).join(''));
-  try { const sx = JSON.parse(localStorage.getItem('bom_char_x') || '{}'); ['middleFace', 'lowerFace', 'effect'].forEach(k => { if (sx[k]) document.getElementById('look-' + k).value = sx[k]; }); } catch (e) { }
-  const clearCustom = () => { CUSTOM = null; try { localStorage.removeItem('bom_char_cfg_full'); } catch (e) { } };
-  grid.addEventListener('change', () => { try { localStorage.setItem('bom_char_x', JSON.stringify(extraNow())); } catch (e) { } clearCustom(); });
+  try { const sx = JSON.parse(appStorage().getItem('bom_char_x') || '{}'); ['middleFace', 'lowerFace', 'effect'].forEach(k => { if (sx[k]) document.getElementById('look-' + k).value = sx[k]; }); } catch (e) { }
+  const clearCustom = () => { CUSTOM = null; try { appStorage().removeItem('bom_char_cfg_full'); } catch (e) { } };
+  grid.addEventListener('change', () => { try { appStorage().setItem('bom_char_x', JSON.stringify(extraNow())); } catch (e) { } clearCustom(); });
   window.charExport = () => { const c = playerLook(lookNormalize(typeof lookDraft === 'object' && Object.keys(lookDraft).length ? lookDraft : appState.playerProfile.appearance), appState.playerProfile.gender); document.getElementById('char-json').value = JSON.stringify({ format: 'bom-character', version: 1, config: c }, null, 1); showToast('📤 สร้าง JSON แล้ว คัดลอกจากกล่องข้อความ'); };
-  window.charImport = () => { try { const o = JSON.parse(document.getElementById('char-json').value), c = cleanCfg(o.config || o); if (!c) throw 0; CUSTOM = c; localStorage.setItem('bom_char_cfg_full', JSON.stringify(c)); showToast('📥 นำเข้าตัวละครแล้ว'); } catch (e) { showToast('⚠️ JSON ไม่ถูกต้อง'); } };
+  window.charImport = () => { try { const o = JSON.parse(document.getElementById('char-json').value), c = cleanCfg(o.config || o); if (!c) throw 0; CUSTOM = c; appStorage().setItem('bom_char_cfg_full', JSON.stringify(c)); showToast('📥 นำเข้าตัวละครแล้ว'); } catch (e) { showToast('⚠️ JSON ไม่ถูกต้อง'); } };
   window.charReset = () => { clearCustom(); showToast('↩︎ ล้างค่านำเข้าแล้ว ใช้ตัวเลือกด้านบน'); };
   grid.parentElement.insertAdjacentHTML('beforeend', '<div style="margin-top:8px;font-size:12px"><textarea id="char-json" rows="3" placeholder="Character Configuration JSON" class="w-full bg-slate-900 p-2 rounded" style="font-size:11px"></textarea><button type="button" onclick="charExport()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">📤 Export JSON</button> <button type="button" onclick="charImport()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">📥 Import JSON</button> <button type="button" onclick="charReset()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600">↩︎ ล้างค่านำเข้า</button></div>');
   fillOpts(appState.playerProfile.gender || 'male'); lookSync();
@@ -5770,9 +5872,9 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
       Renderer: { render: () => window.renderGameFrame(), get usingThree() { return GL; } },
       CameraController: { get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get pitch() { return pitch; }, set pitch(v) { pitch = v; }, get distance() { return dist; }, set distance(v) { dist = v; } },
       CharacterEngine: { playerLook, npcLook, appToCfg, cleanCfg, layers: ['base', 'hair', 'upperFace', 'middleFace', 'lowerFace', 'upperBody', 'lowerBody', 'footwear', 'accessories', 'effects'] },
-      SpriteAnimator: { spriteFor, playerFrame: pFrame, states: ['idle', 'walk', 'run', 'talk'] },
+      SpriteAnimator: { spriteFor, playerFrame: pFrame, states: ['idle', 'walk', 'run', 'talk', 'interact'] },
       BillboardSystem: { directions: 8, spriteSize: [SPW, SPH], studio: 'T-003' },
-      NavigationGrid: { width: GRID_W, height: GRID_H }, CollisionSystem: { isBlocked: (x, z) => isBlocked(x, z) }
+      NavigationGrid: { width: GRID_W, height: GRID_H, findRoute, navigate }, CollisionSystem: { isBlocked: (x, z) => isBlocked(x, z) }
     },
     world: { FloorManager: { setFloor: f => setFloor(f), get current() { return currentFloor; }, objects: f => FLOOR_OBJECTS[f] }, floor: n => ORG_REGISTRY.floors[n] },
     entities: { Player: player, NPCManager: { all: () => NPCS, onFloor: f => NPCS.filter(n => n.floor === f) } },
@@ -5823,12 +5925,12 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
 }
 </style>
 <script id="phase5-immersive-js">(function(){
- var w=document.getElementById('canvas-wrapper');if(!w)return;var pref=(function(){try{return localStorage.getItem('bom_immersive')!=='0'}catch(e){return true}})(),mobile=function(){return innerWidth<760};
+ var w=document.getElementById('canvas-wrapper');if(!w)return;var pref=(function(){try{return appStorage().getItem('bom_immersive')!=='0'}catch(e){return true}})(),mobile=function(){return innerWidth<760};
  var b=document.createElement('button');b.type='button';b.id='immersive-btn';b.textContent='⛶';b.title='เต็มจอ / แสดงเมนู';
  b.style.cssText='position:absolute;left:48px;top:calc(8px + env(safe-area-inset-top));z-index:25;width:34px;height:34px;border-radius:10px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px';w.appendChild(b);
  var hb=Array.prototype.find.call(w.querySelectorAll('button'),function(x){return x.textContent==='☰'});if(hb)hb.style.top='calc(8px + env(safe-area-inset-top))';
  function apply(){var g=document.getElementById('tab-game'),on=mobile()&&pref&&g&&!g.classList.contains('hidden');document.body.classList.toggle('immersive',!!on);setTimeout(function(){window.dispatchEvent(new Event('resize'))},60)}
- b.onclick=function(){pref=!pref;try{localStorage.setItem('bom_immersive',pref?'1':'0')}catch(e){}apply();if(!pref&&typeof showToast==='function')showToast('แสดงเมนูแล้ว • แตะ ⛶ เพื่อกลับเต็มจอ')};
+ b.onclick=function(){pref=!pref;try{appStorage().setItem('bom_immersive',pref?'1':'0')}catch(e){}apply();if(!pref&&typeof showToast==='function')showToast('แสดงเมนูแล้ว • แตะ ⛶ เพื่อกลับเต็มจอ')};
  var sw=window.switchTab;window.switchTab=function(t){sw(t);apply()};
  window.addEventListener('orientationchange',function(){setTimeout(apply,250)});window.addEventListener('resize',function(){if(!mobile())document.body.classList.remove('immersive')});
  setTimeout(apply,400);

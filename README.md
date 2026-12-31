@@ -17,3 +17,9 @@ Run these sequentially while the local server is running. It permits one inferen
 - `node verify.cjs` exercises the offline shell at two viewport sizes and invokes CA inference. A successful response verifies connectivity only. Financial meaning and role boundaries still need independent review.
 
 Use the CRM 360° control to review a case and its last 50 referral and product events. These events are included in backups. They record the role IDs, time and matched product without storing the chat transcript. Forwarding a question to another desk requires clicking the transfer control. At RB type a synthetic customer need, then press the product search button.
+
+- `node customer-flow.cjs` drives the RB search button and verifies the source link and CRM event at 390px.
+- `node bank-test.cjs` renders all four floors, checks sprite output and routes to each NPC, then exercises Chromium touch controls.
+- `node privacy-test.cjs` checks session-only restore for both JSON and encrypted backups. In this mode settings and restored data live in memory until refresh.
+
+The training flow uses simulated approval limits. Changes to financial inputs invalidate analysis and pending endorsement. The CRM still displays existing approvals. New approvals are recorded through the training workflow. These browser-side controls do not constitute production identity or authorization.
