@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "node-llama-cpp": "^3.22.5"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  },
+  "overrides": {
+    "tar": "8.2.3"
+  }
+}

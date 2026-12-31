@@ -1,8 +1,56 @@
-const P0='bom-s1a2no1-',V=P0+'v15',PRE=['./','three.min.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
-const SCOPE=new URL(self.registration.scope).pathname;
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(PRE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P0)&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin||!u.pathname.startsWith(SCOPE))return;
-const html=r.mode==='navigate'||u.pathname.endsWith('.html')||u.pathname.endsWith('/');
-if(html){e.respondWith(fetch(r,{cache:'no-store'}).then(x=>{if(x.ok){const c=x.clone();caches.open(V).then(d=>d.put(r,c))}return x}).catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('./'))));return}
-e.respondWith(caches.match(r,{ignoreSearch:true}).then(h=>{const n=fetch(r).then(x=>{if(x.ok){const c=x.clone();caches.open(V).then(d=>d.put(r,c))}return x}).catch(()=>h);return h||n}))});
+// Only cache the app shell. Session parameters and AI requests never become cache keys.
+const scope = self.registration.scope
+const prefix = 'bom-s1a2no1-' + scope + '-'
+const version = prefix + 'v19'
+const shell = ['./','three.min.js','manifest.json','icon-180.png','icon-192.png',
+  'icon-512.png','icon-maskable-512.png'].map(path => new URL(path,scope).href)
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(version)
+    // addAll is atomic. An incomplete install leaves the previous worker active.
+    await cache.addAll(shell.map(url => new Request(url,{cache:'reload'})))
+    await self.skipWaiting()
+  })())
+})
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key === version) continue
+      if (key.startsWith(prefix)) await caches.delete(key)
+      if (/^bom-s1a2no1-v\d+$/.test(key)) {
+        const legacy = await caches.open(key)
+        for (const request of await legacy.keys()) {
+          const url = new URL(request.url)
+          url.search = ''
+          if (shell.includes(url.href) || url.href === scope+'index.html') await legacy.delete(request)
+        }
+      }
+    }
+    await self.clients.claim()
+  })())
+})
+
+self.addEventListener('fetch', event => {
+  const request = event.request
+  if (request.method !== 'GET') return
+  const url = new URL(request.url)
+  url.search = ''
+  if (url.href === scope+'index.html') url.href = scope
+  if (!shell.includes(url.href)) return
+  event.respondWith((async () => {
+    const cache = await caches.open(version)
+    if (url.href === scope) {
+      try {
+        const response = await fetch(request,{cache:'no-store'})
+        if (response.ok && !response.redirected) {
+          await cache.put(scope,response.clone()).catch(()=>{})
+          return response
+        }
+        if (response.status<500) return response
+      } catch {}
+    }
+    return await cache.match(url.href) || fetch(request)
+  })())
+})
