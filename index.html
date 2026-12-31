@@ -3321,6 +3321,10 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
 
     function closeCharacterModal() {
       document.getElementById('character-modal').classList.add('hidden');
+      if (!closeCharacterModal.hinted) {
+        closeCharacterModal.hinted = true;
+        showToast('🎮 ลากนิ้วเพื่อหมุนกล้อง • เลื่อนล้อ/Q-R ปรับมุม • แตะพื้นเพื่อเดิน');
+      }
     }
 
     function selectPlayerGender(gender, updateBtnOnly = true) {
@@ -3860,6 +3864,15 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         }
         return `<div class="flex justify-start"><div class="bg-slate-800 text-slate-100 border border-slate-700 px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[90%] shadow whitespace-pre-line">${safeChat(m.text)}</div></div>`;
       }).join('');
+      const destination = list.at(-1)?.destination;
+      if (destination) {
+        const target = getNpcById(destination);
+        const button = document.createElement('button');
+        button.textContent = 'ติดต่อ '+target.pos+' →';
+        button.className = 'rounded-xl bg-emerald-600 text-white px-3 py-2';
+        button.onclick = () => openNpcDialogue(target);
+        box.appendChild(button);
+      }
       box.scrollTop = box.scrollHeight;
     }
 
@@ -3934,9 +3947,18 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
             metrics:npc.id==='ca'?{baseDscr,stressDscr,ltv,deRatio}:undefined})
         });
         if (!response.ok) throw Error();
-        const {answer} = await response.json();
+        const {answer,destination} = await response.json();
+        if (destination) {
+          const target = getNpcById(destination);
+          if (!target || !['guard','maid'].includes(npc.id)) throw Error();
+          reply.text = 'AI → '+target.pos+' • ชั้น '+target.floor+' • '+target.zone;
+          reply.destination = destination;
+          return;
+        }
         if (!answer?.trim()) throw Error();
-        reply.text = 'AI • '+answer;
+        const reference = npc.id==='ca' ?
+          'เครื่องคำนวณ • DSCR (Debt Service Coverage Ratio) = กระแสเงินสดที่ใช้ชำระหนี้ได้ ÷ ภาระชำระหนี้รวม\nBase '+baseDscr.toFixed(2)+'x • Stress '+stressDscr.toFixed(2)+'x\n' : '';
+        reply.text = reference+'AI • '+answer;
         user.aiTurn = reply.aiTurn = true;
       } catch {
         reply.text = workflow ? 'ตรวจสอบสถานะเคสก่อนทำรายการอีกครั้ง' : 'AI ไม่พร้อมตอบ • โปรดลองใหม่';
@@ -5627,7 +5649,7 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
   window.invState = () => ({ coins: 0, owned: Object.keys(invSlots).flatMap(sl => Array.from({ length: lookLimits[sl] }, (_, i) => sl + ':' + i)), rewards: [] });
   window.invReward = () => false;
   window.invOpen = () => { };
-  setTimeout(() => showToast('🎮 ลากนิ้วเพื่อหมุนกล้อง • เลื่อนล้อ/Q-R ปรับมุม • แตะพื้นเพื่อเดิน'), 1800);
+
   /* ════════ BOM namespace: maps the planned folder structure onto this single file ════════ */
   window.BOM = {
     debug: { fps: () => perf.ema, level: () => perf.level, mode: () => perf.mode, setQuality: qSet, get dt() { return dbg.dt; }, set dt(v) { dbg.dt = v; } },

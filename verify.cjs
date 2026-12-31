@@ -12,6 +12,9 @@ async function run() {
       await page.waitForTimeout(1200)
       console.log(width,errors,await page.title())
       await page.screenshot({path:'/tmp/bom-'+width+'.png'})
+      await page.evaluate(()=>closeCharacterModal())
+      await page.waitForTimeout(3500)
+      await page.screenshot({path:"/tmp/branch-"+width+".png"})
       const ids=await page.evaluate(()=>NPCS.map(n=>n.id))
       assert.deepEqual(ids.sort(), Object.keys(require('./roles.json')).sort())
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
@@ -23,6 +26,7 @@ async function run() {
       assert.deepEqual(errors,[])
       console.log('PASS offline reload and layout',width)
       if(width===1366){
+        await page.evaluate(()=>{closeCharacterModal(); switchTab("workspace")})
         const result=await page.evaluate(async()=>{
           openNpcDialogue(getNpcById('ca'))
           const before=JSON.stringify(getActiveCase())
@@ -31,7 +35,7 @@ async function run() {
         })
         console.log(result)
         assert.equal(result[1],true)
-        assert.match(result[0],/^AI • /)
+        assert.match(result[0],/AI • /)
       }
       await page.close()
     }
