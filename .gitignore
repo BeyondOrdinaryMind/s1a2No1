@@ -2,3 +2,5 @@ node_modules/
 *.gguf
 *.private.json
 .env*
+
+.models/

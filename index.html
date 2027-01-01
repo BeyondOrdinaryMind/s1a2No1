@@ -2866,6 +2866,17 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     </div>
   </div>
 
+  <dialog id="cash-count" aria-labelledby="cash-title" style="margin:auto;width:min(94vw,420px);max-height:88dvh;overflow:auto;border-radius:18px;background:#0f172a;color:#f1f5f9;padding:18px;border:1px solid #475569">
+    <form method="dialog">
+      <div class="flex justify-between items-center">
+        <h2 id="cash-title" class="font-bold">BCC • ตรวจนับเงินสดฝึกปฏิบัติ</h2>
+        <button class="rounded-lg bg-slate-700 px-3 py-2" formnovalidate>ปิด</button>
+      </div>
+      <p class="text-xs text-slate-400 my-3">จำนวนธนบัตรหรือเหรียญแต่ละชนิด • ไม่บันทึกเป็นธุรกรรม</p>
+      <div id="cash-rows"></div>
+      <output id="cash-total" aria-live="polite" style="display:block;padding:14px 0;color:#6ee7b7;font-weight:bold"></output>
+    </form>
+  </dialog>
   <dialog id="customer-360" aria-labelledby="customer-360-heading" style="margin:auto;width:min(94vw,540px);max-height:85dvh;overflow:auto;border-radius:18px;background:#0f172a;color:#f1f5f9;padding:0 20px 20px;border:1px solid #475569">
     <form method="dialog" style="position:sticky;top:0;background:#0f172a;padding:16px 0;display:flex;align-items:center;justify-content:space-between">
       <h2 id="customer-360-heading" class="text-lg font-bold">Customer 360</h2>
@@ -3884,6 +3895,15 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         return `<div class="flex justify-start"><div class="bg-slate-800 text-slate-100 border border-slate-700 px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[90%] shadow whitespace-pre-line">${safeChat(m.text)}</div></div>`;
       }).join('');
       const last = list.at(-1);
+      for (const source of last?.references || []) {
+        const link=document.createElement('a');
+        link.href=source.url;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        link.textContent='KBank • '+source.product+' ↗';
+        link.className='text-emerald-300 underline px-2';
+        box.appendChild(link);
+      }
       if (last?.source) {
         const link = document.createElement('a');
         link.href = last.source;
@@ -3892,6 +3912,46 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         link.textContent = 'ตรวจสอบรายละเอียดกับธนาคารกสิกรไทย ↗';
         link.className = 'text-emerald-300 underline';
         box.appendChild(link);
+      }
+      if (last?.appointment) {
+        const c=getActiveCase();
+        const form=document.createElement('form');
+        const time=document.createElement('input');
+        time.type='datetime-local';
+        time.required=true;
+        time.setAttribute('aria-label','วันเวลานัดหมายในเคสฝึก');
+        time.className='bg-slate-800 text-white rounded-lg p-2';
+        const submit=document.createElement('button');
+        submit.textContent='บันทึกนัดในเคสฝึก';
+        submit.className='rounded-lg bg-emerald-600 px-3 py-2 text-white';
+        form.append(time,submit);
+        form.onsubmit=e=>{
+          e.preventDefault();
+          if (c!==getActiveCase() || activeDialogueNpc?.id!=='wrb' || list.at(-1)!==last) return;
+          const date=new Date(time.value);
+          if (!Number.isFinite(date.getTime()) || date<=new Date()) return showToast('เลือกวันเวลาในอนาคต');
+          if (appState.cases.some(x=>x!==c && x.wealthAppointment===date.toISOString())) return showToast('เวลานี้มีนัดแล้ว');
+          c.wealthAppointment=date.toISOString();
+          recordService(c,'wrb','wrm');
+          last.appointment=false;
+          last.text='บันทึกในเคสฝึก • '+date.toLocaleString('th-TH')+' • ไม่มีการส่งนัดออกจากแอป';
+          renderNpcChat();
+        };
+        box.appendChild(form);
+      }
+      if (last?.place) {
+        const {floor,object}=last.place;
+        const button=document.createElement('button');
+        button.textContent='นำทางไปยัง '+object.label;
+        button.className='rounded-xl bg-emerald-600 text-white px-3 py-2';
+        button.onclick=()=>{
+          if (currentChats()!==chatHistories || list.at(-1)!==last) return;
+          closeDialogue();
+          switchTab('game');
+          if (currentFloor!==floor) setFloor(floor);
+          BOM.engine.NavigationGrid.navigate(object.x+object.w/2,object.y+object.h/2);
+        };
+        box.appendChild(button);
       }
       const destination = last?.destination;
       if (destination && !last.forwarded) {
@@ -3933,6 +3993,35 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         { label: '✅ ขอรับรองวงเงินเกินอำนาจ BM', text: 'BM เสนอเรื่องมาเพื่อขอรับรองวงเงินครับ' }];
       else chips = [{ label: '💬 สอบถามหน้าที่/บริการ', text: 'ช่วยแนะนำบทบาทและบริการของคุณหน่อยครับ' }];
 
+      const journey=(type)=>{
+        cjOpen();
+        if (!c.customerJourney) {
+          cj('type').value=String(type);
+          cjPreview();
+        }
+      };
+      const deskActions={
+        bm:['เทียบสถานการณ์อนุมัติ',()=>edOpen()],
+        abm:['ติดตามข้อร้องเรียน',()=>journey(8)],
+        bcc:['ตรวจยอดธนบัตรและเหรียญ',()=>openCashCount()],
+        cao:['ตรวจเอกสารธุรกรรม',()=>journey(0)],
+        cso:['เปิดข้อมูลรับเรื่อง',()=>openCustomer360(c.id)],
+        tm:['ติดตามงานของทีม',()=>openCustomer360(c.id)],
+        rm:['ตรวจเอกสารและ 5Cs',()=>qcOpen(c.id)],
+        rb:['ประวัติผลิตภัณฑ์',()=>openCustomer360(c.id)],
+        wrtm:['ตรวจสถานะส่งต่อ Wealth',()=>openCustomer360(c.id)],
+        swrm:['ทบทวนเป้าหมายการเงิน',()=>journey(6)],
+        wrm:['ทบทวนความเหมาะสมการลงทุน',()=>journey(6)],
+        wrb:['ดูตารางนัดของเคส',()=>openCustomer360(c.id)],
+        bnh:['เปรียบเทียบทางเลือก',()=>edOpen()],
+        dbnh:['ตรวจผู้รับงานล่าสุด',()=>openCustomer360(c.id)]
+      };
+      const desk=deskActions[npc.id];
+      if (desk) chips.push({label:desk[0],action:()=>{
+        if (activeDialogueNpc!==npc || c!==getActiveCase()) return closeDialogue();
+        closeDialogue();
+        desk[1]();
+      }});
       if (npc.id==='rb') chips.push({
         label:'ค้นหาผลิตภัณฑ์จากข้อความที่พิมพ์',
         action:()=>{
@@ -3970,6 +4059,85 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       sendMessageToNpc(text);
     }
 
+    function openCashCount(){
+      const dialog=document.getElementById('cash-count');
+      const rows=document.getElementById('cash-rows');
+      const total=document.getElementById('cash-total');
+      const fmt=new Intl.NumberFormat('th-TH',{minimumFractionDigits:2});
+      const counts=[];
+      const update=()=>{
+        if (counts.some(({input})=>!input.validity.valid)) {
+          total.textContent='กรุณากรอกจำนวนเต็ม 0 ถึง 999,999';
+          return;
+        }
+        const sum=counts.reduce((n,{units,input})=>n+units*Number(input.value),0);
+        total.textContent='รวม '+fmt.format(sum/100)+' บาท';
+      };
+      rows.replaceChildren();
+      for (const units of [100000,50000,10000,5000,2000,1000,500,200,100,50,25]) {
+        const label=document.createElement('label');
+        label.className='flex justify-between items-center my-1';
+        label.textContent=fmt.format(units/100)+' บาท';
+        const input=document.createElement('input');
+        Object.assign(input,{type:'number',min:'0',max:'999999',step:'1',placeholder:'0',inputMode:'numeric'});
+        input.className='w-28 bg-slate-800 rounded-lg px-3 py-2';
+        input.oninput=update;
+        counts.push({units,input});
+        label.append(input);
+        rows.append(label);
+      }
+      update();
+      dialog.showModal();
+    }
+
+    function deskSummary(c,role,metrics) {
+      const events=Array.isArray(c.serviceEvents)?c.serviceEvents.slice(-50):[];
+      const visits=(...ids)=>events.filter(event=>ids.includes(event?.to)).length;
+      const lastDesk=events.at(-1)?.to;
+      const handoffs=events.filter(event=>event?.from!==event?.to).length;
+      const {screened,proposed,analyzed,pendingEndorsement}=c.workflow||{};
+      const ready=qaReady(c);
+      const wealthVisits=visits('wrb','wrm','wrtm','swrm');
+      const byRole={
+        bm:{screened,proposed,analyzed,ready,pendingEndorsement},
+        abm:{handoffs,lastDesk},
+        bcc:{cashVisits:visits('bcc')},
+        cao:{counterVisits:visits('cao')},
+        cso:{screened,lastDesk},
+        tm:{proposed,analyzed,lastDesk},
+        rm:{screened,proposed,ready,cashCycleDays:metrics.ccc},
+        rb:{lastProduct:events.findLast(event=>event?.product)?.product},
+        ca:{ready,proposed},
+        wrtm:{wealthVisits,lastDesk},
+        swrm:{wealthVisits,planningVisits:visits('swrm')},
+        wrm:{adviceVisits:visits('wrm'),lastDesk},
+        wrb:{appointmentVisits:visits('wrb')},
+        bnh:{pendingEndorsement,analyzed,ready},
+        dbnh:{handoffs,lastDesk,pendingEndorsement}
+      };
+      return byRole[role]||{};
+    }
+
+    function creditReport(analysis,rows) {
+      const lines=['AI • CA เลือกวิเคราะห์ '+analysis,'ผลจากเครื่องคำนวณ'];
+      if (!rows.length) lines.push('ข้อมูลไม่เพียงพอสำหรับคำนวณ');
+      if (rows.some(r=>r.metric==='DSCR')) {
+        lines.push('DSCR = เงินสดสำหรับชำระหนี้ ÷ ภาระเงินต้นและดอกเบี้ย');
+        lines.push('ส่วนต่างคิดเป็น % ของภาระหนี้');
+      }
+      for (const row of rows) {
+        if (row.metric==='DSCR') {
+          const margin=row.marginPercent;
+          const indicator=margin===0?'พอดี':margin>0?'เกิน':'ขาด';
+          const percent=Math.abs(margin)<.005 && margin!==0?'<0.005':Math.abs(margin).toFixed(2);
+          lines.push(row.label+'  '+row.ratio.toFixed(4)+' เท่า • '+indicator+' '+percent+'%');
+        }
+        if (row.metric==='LTV') lines.push('LTV • วงเงิน ÷ มูลค่าหลักประกัน = '+row.percent.toFixed(2)+'%');
+        if (row.metric==='D/E') lines.push('D/E • หนี้สินรวมวงเงินใหม่ ÷ ส่วนทุน = '+row.ratio.toFixed(2)+' เท่า');
+      }
+      return lines.join('\n');
+    }
+
     async function sendMessageToNpc(userText, workflow = false, matchProduct = false) {
       const npc = activeDialogueNpc;
       const c = getActiveCase();
@@ -3991,16 +4159,52 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           reply.text = 'AI ไม่ได้เชื่อมต่อ • เปิดแอปผ่านเซิร์ฟเวอร์ AI ในเครื่อง';
           return;
         }
-        const {baseDscr,stressDscr,ltv,deRatio} = m;
+        const snapshot = creditInputs(c);
+        const metrics = {};
+        if (npc.id==='ca') {
+          if (m.totalDebtService>0) {
+            metrics.baseDscr=m.baseDscr;
+            metrics.stressDscr=m.stressDscr;
+            metrics.shockDscr=m.shockDscr;
+          }
+          if (c.collateral>0) metrics.ltv=m.ltv;
+          if (c.equity>0) metrics.deRatio=m.deRatio;
+        }
         const response = await fetch('/agent', {
           method:'POST', headers:{'Content-Type':'application/json'},
           signal:AbortSignal.timeout(90000),
-          body:JSON.stringify({role:npc.id,question:userText,history,matchProduct,
-            metrics:npc.id==='ca'?{baseDscr,stressDscr,ltv,deRatio}:undefined})
+          body:JSON.stringify({role:npc.id,question:userText,history,matchProduct,summary:deskSummary(c,npc.id,m),
+            metrics:npc.id==='ca'?metrics:undefined})
         });
         if (!response.ok) throw Error();
-        const {answer,destination,product,features,url,withheld} = await response.json();
-        if (matchProduct) {
+        const {answer,destination,product,features,url,analysis,rows,uncertain,withheld,location:place,unmapped,appointment,review,comparison,cashCycleDays} = await response.json();
+        if (comparison && npc.id==='rm') {
+          if (!comparison.every(item=>new URL(item.url).origin==='https://www.kasikornbank.com')) throw Error();
+          if (snapshot!==creditInputs(c)) {
+            reply.text='ข้อมูลเคสเปลี่ยนระหว่างวิเคราะห์ กรุณาส่งคำถามอีกครั้ง';
+            return;
+          }
+          const report=['AI • เรียงตามความเกี่ยวข้องของคำถาม'];
+          if (Number.isFinite(cashCycleDays)) report.push('วงจรเงินสดของเคส '+cashCycleDays+' วัน');
+          for(const item of comparison) report.push('',item.product+' • '+item.name,item.purpose,item.repayment);
+          reply.text=report.join('\n');
+          reply.references=comparison;
+          user.aiTurn=reply.aiTurn=true;
+          return;
+        }
+        if (appointment && npc.id==='wrb') {
+          reply.appointment=true;
+          reply.text='AI • ตารางนัด Wealth ในเคสฝึก\n'+(c.wealthAppointment?'นัดเดิม '+new Date(c.wealthAppointment).toLocaleString('th-TH'):'ยังไม่มีนัด')+'\nบันทึกในแอปเท่านั้น';
+          return;
+        }
+        if (review && ['bm','bnh','dbnh'].includes(npc.id)) {
+          const label={screened:'คัดกรอง',proposed:'จัดทำข้อเสนอ',analyzed:'วิเคราะห์โดย CA',ready:'ตรวจเอกสารครบ',pendingEndorsement:'รอรับรอง',handoffs:'จำนวนครั้งส่งต่อ',lastDesk:'ผู้รับล่าสุด'};
+          const rows=Object.entries(review).map(([k,v])=>label[k]+' • '+(typeof v==='boolean'?(v?'ใช่':'ไม่'):String(v).toUpperCase()));
+          if (npc.id!=='dbnh') rows.push('ขอบเขตฝึก • '+npc.id.toUpperCase()+' '+(npc.id==='bm'?BM_LIMIT_MB:BNH_LIMIT_MB)+' ล้านบาท');
+          reply.text=['AI • ตรวจสถานะเคส '+c.id,'สถานะ '+c.stage,...rows].join('\n');
+          return;
+        }
+        if (matchProduct || (product && npc.id==='rb')) {
           if (product==='unknown') {
             reply.text = 'AI • ยังจับคู่ผลิตภัณฑ์ไม่ได้จากข้อมูลที่ระบุ';
             return;
@@ -4012,21 +4216,37 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           user.aiTurn = reply.aiTurn = true;
           return;
         }
+        if (place || unmapped) {
+          const floor=place?.floor ?? currentFloor;
+          const object=FLOOR_OBJECTS[floor]?.find(o=>o.label===place?.label);
+          if (object) {
+            reply.place={floor,object};
+            reply.text='AI • แผนที่ชั้น '+floor+' • '+object.label;
+          } else reply.text='ไม่พบจุดหมายนี้ในแผนที่สาขาเสมือน';
+          return;
+        }
+        if (uncertain || withheld) {
+          reply.text=uncertain?'AI ยังระบุบริการไม่ได้ กรุณาบอกความต้องการเพิ่มเติม':'ไม่แสดงคำตอบ AI เนื่องจากพบข้อมูลที่ยังตรวจสอบไม่ได้';
+          return;
+        }
         if (destination) {
           const target = getNpcById(destination);
-          if (!target || !['guard','maid'].includes(npc.id)) throw Error();
+          if (!target || target===npc) throw Error();
           reply.text = 'AI → '+target.pos+' • ชั้น '+target.floor+' • '+target.zone;
           reply.destination = destination;
           return;
         }
-        const reference = npc.id==='ca' ?
-          'เครื่องคำนวณ • DSCR (Debt Service Coverage Ratio) = กระแสเงินสดที่ใช้ชำระหนี้ได้ ÷ ภาระชำระหนี้รวม\nBase '+baseDscr.toFixed(2)+'x • Stress '+stressDscr.toFixed(2)+'x\n' : '';
-        if (withheld==='unverified-figures') {
-          reply.text = reference+'ไม่ได้แสดงคำตอบ AI เนื่องจากมีตัวเลขที่ตรวจสอบกับผลคำนวณไม่ได้';
-          return;
+        if (npc.id==='ca' && analysis) {
+          if (creditInputs(c)!==snapshot) {
+            reply.text='ข้อมูลเคสเปลี่ยนระหว่างวิเคราะห์ กรุณาส่งคำถามอีกครั้ง';
+            return;
+          }
+          if (!analysis || !Array.isArray(rows)) throw Error();
+          reply.text=creditReport(analysis,rows);
+        } else {
+          if (!answer?.trim()) throw Error();
+          reply.text='AI • '+answer;
         }
-        if (!answer?.trim()) throw Error();
-        reply.text = reference+'AI • '+answer;
         user.aiTurn = reply.aiTurn = true;
       } catch {
         reply.text = workflow ? 'ตรวจสอบสถานะเคสก่อนทำรายการอีกครั้ง' : 'AI ไม่พร้อมตอบ • โปรดลองใหม่';
@@ -4375,6 +4595,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       row('วงเงิน (ล้านบาท)',c.loan.toFixed(2));
       row('ความสามารถชำระหนี้','DSCR '+m.baseDscr.toFixed(2)+'x • Stress '+m.stressDscr.toFixed(2)+'x');
       row('โครงสร้างเงินทุนและหลักประกัน','D/E '+m.deRatio.toFixed(2)+'x • LTV '+m.ltv.toFixed(2)+'%');
+      if (c.wealthAppointment) row('นัด Wealth ในเคสฝึก',new Date(c.wealthAppointment).toLocaleString('th-TH'));
       const journey = c.customerJourney;
       if (journey && Number.isInteger(journey.type) && CJ_PRODUCTS[journey.type]) {
         const step = cjSteps(journey.type)[journey.step];
@@ -5480,13 +5701,15 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
  if(o.hair==='long'||o.hair==='pony'||o.hair==='bob'){let len=o.hair==='long'?31:o.hair==='pony'?27:24;R(17,headY+7,5,len,hd);R(43,headY+7,5,len,hc);R(19,headY+11,2,len-4,hc);if(o.hair==='pony'){const px=left?13:47;P([[px,headY+14],[px+5,headY+14],[px+6,headY+25],[px+3,headY+34],[px,headY+26]],hd);R(px+1,headY+16,2,10,hc)}}
  if(o.hair==='bun'){R(27,headY-5,11,8,hd);R(29,headY-6,7,3,hh)}
  if(o.hair!=='bald'){P([[17,headY+9],[18,headY+2],[23,headY-2],[40,headY-2],[46,headY+2],[48,headY+10],[44,headY+15],[40,headY+8],[35,headY+6],[28,headY+9],[23,headY+8],[20,headY+16]],hc);R(23,headY,13,2,hh);R(20,headY+3,6,2,hh);if(o.hair==='spiky'){P([[20,headY+3],[21,headY-5],[27,headY-2],[32,headY-7],[36,headY-2],[43,headY-5],[46,headY+4]],hc)}if(o.hair==='side')R(26,headY+4,14,4,hh);if(back){R(20,headY+7,24,14,hc);R(d===3?21:d===5?35:24,headY+11,3,10,hh);R(d===3?37:d===5?20:40,headY+9,4,12,hd);if(d!==4)R(d===3?19:43,headY+15,3,5,skin)}}if(o.cap){P([[18,headY+6],[22,headY-3],[30,headY-6],[38,headY-3],[45,headY+6]],o.cap);if(!back)R(side?(left?13:45):20,headY+4,side?8:25,3,shadeHx(o.cap,.7))}
- L(2);if(!back){const y=headY+13,x1=25+shift,x2=36+shift;if(!side){if(o.gender==='female'){R(x1-1,y,1,2,ink);R(x2+5,y,1,2,ink)}R(x1,y-3,5,1,shadeHx(hc,.7));R(x1,y,5,5,ink);R(x1+1,y,2,2,'#fff');}R(side?(left?23:38):x2,y-3,5,1,shadeHx(hc,.7));R(side?(left?23:38):x2,y,5,5,ink);R((side?(left?23:38):x2)+1,y,2,2,'#fff');if(o.upperFace!=='none'){let c=o.upperFace==='sunglasses'?'#293b44':'#a6b8ad';for(let x of(side?[left?22:37]:[x1-1,x2-1])){R(x,y-1,7,1,c);R(x,y+5,7,1,c);R(x,y,1,5,c);R(x+6,y,1,5,c);if(o.upperFace==='sunglasses')R(x+1,y,5,5,'#24333b')}if(!side)R(x1+6,y+1,4,1,c)}if(o.emo)emoFx(ctx,o.emo,side,left,x1,x2,y,ink,skin)}
+ L(2);if(!back){const y=headY+13,x1=25+shift,x2=36+shift;if(!side){if(o.gender==='female'){R(x1-1,y,1,2,ink);R(x2+5,y,1,2,ink)}R(x1,y-3,5,1,shadeHx(hc,.7));R(x1,y,5,5,o.eyeColor||ink);R(x1+1,y,2,2,'#fff');}R(side?(left?23:38):x2,y-3,5,1,shadeHx(hc,.7));R(side?(left?23:38):x2,y,5,5,o.eyeColor||ink);R((side?(left?23:38):x2)+1,y,2,2,'#fff');if(o.upperFace!=='none'){let c=o.upperFace==='sunglasses'?'#293b44':'#a6b8ad';for(let x of(side?[left?22:37]:[x1-1,x2-1])){R(x,y-1,7,1,c);R(x,y+5,7,1,c);R(x,y,1,5,c);R(x+6,y,1,5,c);if(o.upperFace==='sunglasses')R(x+1,y,5,5,'#24333b')}if(!side)R(x1+6,y+1,4,1,c)}if(o.emo)emoFx(ctx,o.emo,side,left,x1,x2,y,ink,skin)}
  L(3);if(!back){R(32+shift,headY+18,2,2,dark);if(o.middleFace==='freckles'){R(24+shift,headY+19,2,1,dark);R(39+shift,headY+19,2,1,dark)}if(o.middleFace==='blush'){R(23+shift,headY+19,4,2,'#db8c83');R(38+shift,headY+19,4,2,'#db8c83')}if(o.middleFace==='mask'){R(23+shift,headY+18,18,6,'#b4d6d8');R(25+shift,headY+20,14,1,'#83aeb3')}}
  L(4);if(!back&&o.middleFace!=='mask'){if(o.lowerFace==='beard'){R(24+shift,headY+21,16,3,hd);R(28+shift,headY+24,8,2,hd)}if(o.lowerFace==='mustache')R(28+shift,headY+20,9,2,hd);R(30+shift,headY+22,5,a==='Talk'&&f%2?2:1,'#8e544c')}
- L(5);const sc=o.shirtColor,sd=shadeHx(sc,.65),sl=shadeHx(sc,1.22);P([[23-width,35-bob],[29,33-bob],[35,33-bob],[41+width,35-bob],[47+width,39-bob+gesture],[45+width,43-bob+gesture],[41+width,41-bob],[41+width,49-bob],[23-width,49-bob],[23-width,41-bob],[18-width,43-bob],[16-width,39-bob]],ink);R(24-width,36-bob,16+width*2,12,sc);R(17-width,38-bob-stride,7,4,sd);R(40+width,38-bob+stride+gesture,7,4,sd);R(25-width,37-bob,2,9,sl);R(38+width,37-bob,2,10,sd);if(!back){if(o.shirt==='blazer'||o.shirt==='shirt'){P([[28,34-bob],[36,34-bob],[32,41-bob]],'#edf0e4');if(o.shirt==='blazer'){P([[25,35-bob],[30,39-bob],[27,42-bob],[32,47-bob],[24,47-bob]],sd);P([[39,35-bob],[34,39-bob],[37,42-bob],[32,47-bob],[40,47-bob]],sd)}else R(32,40-bob,1,7,sd)}if(o.shirt==='security'){R(24,37-bob,6,2,'#c1a55e');R(36,37-bob,5,2,'#c1a55e')}if(o.shirt==='apron'){R(28,35-bob,2,7,'#ddd9b1');R(35,35-bob,2,7,'#ddd9b1');R(27,41-bob,11,7,'#ddd9b1')}if(o.shirt==='tee')R(28,34-bob,8,2,sd)}
+ L(5);const sc=o.shirtColor,sd=shadeHx(sc,.65),sl=shadeHx(sc,1.22);P([[23-width,35-bob],[29,33-bob],[35,33-bob],[41+width,35-bob],[47+width,39-bob+gesture],[45+width,43-bob+gesture],[41+width,41-bob],[41+width,49-bob],[23-width,49-bob],[23-width,41-bob],[18-width,43-bob],[16-width,39-bob]],ink);R(24-width,36-bob,16+width*2,12,sc);R(17-width,38-bob-stride,7,4,sd);R(40+width,38-bob+stride+gesture,7,4,sd);R(25-width,37-bob,2,9,sl);R(38+width,37-bob,2,10,sd);if(!back){if(o.shirt==='blazer'||o.shirt==='shirt'){P([[28,34-bob],[36,34-bob],[32,41-bob]],o.collarColor||'#edf0e4');if(o.shirt==='blazer'){P([[25,35-bob],[30,39-bob],[27,42-bob],[32,47-bob],[24,47-bob]],sd);P([[39,35-bob],[34,39-bob],[37,42-bob],[32,47-bob],[40,47-bob]],sd)}else R(32,40-bob,1,7,sd)}if(o.shirt==='security'){R(24,37-bob,6,2,'#c1a55e');R(36,37-bob,5,2,'#c1a55e')}if(o.shirt==='apron'){R(28,35-bob,2,7,'#ddd9b1');R(35,35-bob,2,7,'#ddd9b1');R(27,41-bob,11,7,'#ddd9b1')}if(o.shirt==='tee')R(28,34-bob,8,2,sd)}
  L(6);let pc=o.pantsColor,pd=shadeHx(pc,.65);if(o.pants==='skirt'){P([[24,48-bob],[40,48-bob],[43,55-bob],[21,55-bob]],ink);P([[25,49-bob],[39,49-bob],[41,54-bob],[23,54-bob]],pc);R(26+hs,55-bob-lL,5,5,skin);R(34-hs,55-bob-lR,5,5,skin)}else{R(24-width,48-bob,16+width*2,4,pc);R(25-width+hs,51-bob+vs-lL,7+width,8,pc);R(34-hs,51-bob-vs-lR,7+width,8,pc);R(25-width+hs,51-bob+vs-lL,2,8,pd);R(39+width-hs,51-bob-vs-lR,2,8,pd);if(o.pants==='shorts'){R(26-width+hs,55-bob+vs-lL,5+width,4,skin);R(35-hs,55-bob-vs-lR,5+width,4,skin)}}
  L(7);let fc=o.shoeColor;for(let [x,y] of [[24-width+hs,Math.min(60,58-bob+vs-lL)],[34-hs,Math.min(60,58-bob-vs-lR)]]){R(x,y,9+width,3,ink);R(x,y,8+width,2,fc);R(x,y+1,4,1,shadeHx(fc,1.5));if(o.shoes==='sneakers')R(x,y+2,9+width,1,'#e9eee5');if(o.shoes==='boots')R(x+1,y-3,7+width,4,fc)}
  L(8);if(!back){if(o.accessory==='tie'||o.tie){P([[31,35-bob],[34,35-bob],[35,43-bob],[32,46-bob],[30,43-bob]],o.accessColor)}if(o.accessory==='badge'||o.accessory==='lanyard'||o.badge){R(36,39-bob,5,4,'#dfece6');R(37,40-bob,3,1,o.accessColor);if(o.accessory==='lanyard'){P([[28,34-bob],[29,34-bob],[33,42-bob],[36,34-bob],[37,34-bob],[34,44-bob],[32,44-bob]],o.accessColor)}}if(o.accessory==='necklace'){R(27,36-bob,2,2,o.accessColor);R(35,36-bob,2,2,o.accessColor);R(29,38-bob,6,1,o.accessColor);R(31,39-bob,2,2,o.accessColor)}}if(o.accessory==='watch'||o.watch)R(18-width,43-bob-stride,4,2,o.accessColor);if(o.accessory==='earrings'||o.earrings){R(19,headY+21,2,3,o.accessColor);R(44,headY+21,2,3,o.accessColor)}if(o.bag===3&&(back||side))R(back?22:(left?43:14),38-bob,back?20:7,14,'#1d4ed8');
+ if(o.cap){R(17,headY,31,6,o.cap);R(left?14:19,headY+5,31,3,shadeHx(o.cap,1.6));}
+ if(o.bag===1){R(left?41:15,42-bob,8,11,'#664229');R(left?42:16,44-bob,6,2,'#ae8055');}
  L(9);if(o.effect==='aura'||o.effect==='sparkle'){const ec=o.effect==='aura'?'#64e9af':'#f6d779';for(let i=0;i<7;i++){let x=11+(i*17+f*3)%43,y=6+(i*23+f*4)%52;R(x,y,1,3,ec);R(x-1,y+1,3,1,ec)}}
  ctx=target.getContext('2d');ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;parts.forEach(p=>ctx.drawImage(p,0,0));
 }
@@ -5504,9 +5727,30 @@ const r8Advance=cjAdvance;cjAdvance=function(){const c=cjCase(),j=c?.customerJou
   }
   const NR = { bm: ['female', 'bob', 'blazer', '#07533e'], abm: ['female', 'bun', 'blazer', '#18744e'], bcc: ['female', 'long', 'shirt', '#00a65a'], cao: ['female', 'pony', 'shirt', '#1b9b72'], cso: ['female', 'bob', 'shirt', '#65bba0'], guard: ['male', 'spiky', 'security', '#263b54'], maid: ['female', 'bun', 'apron', '#80994b'], tm: ['female', 'long', 'blazer', '#0c5a45'], rm: ['female', 'pony', 'blazer', '#256e62'], rb: ['female', 'bob', 'shirt', '#009c60'], ca: ['female', 'bun', 'blazer', '#574a71'], wrtm: ['male', 'short', 'blazer', '#234c40'], swrm: ['female', 'bob', 'blazer', '#31465b'], wrm: ['male', 'side', 'blazer', '#453e35'], wrb: ['female', 'long', 'blazer', '#885c73'], bnh: ['male', 'side', 'blazer', '#243a32'], dbnh: ['male', 'short', 'blazer', '#394653'] };
   const NRK = Object.keys(NR), NLc = {};
+  // Adapt the earlier four uniform families and per-ID appearance to the 64 px layers.
+  const personalRoster = false;
+  function originalAppearance(n, modern) {
+    let h=0;
+    for (const ch of n.id) h=(h*31+ch.charCodeAt(0))>>>0;
+    const guard=n.id==='guard', maid=n.id==='maid', analyst=n.sprite==='analyst';
+    const manager=n.sprite==='manager', female=n.g==='female';
+    const uniforms={manager:'#17493a',advisor:'#00a950',service:'#00a950',analyst:'#007a3d'};
+    return {...modern,
+      skin:SK[h%3], hairColor:['#1c1815','#5b3a22','#d2a64b','#8e3b2c'][(h>>2)%4],
+      eyeColor:['#2a1a12','#6b3f1e','#2e6fb0','#2e8b57'][(h>>4)%4], hair:female?['long','pony','bob','long'][(h>>3)%4]:'short',
+      shirtColor:guard?'#1f2937':maid?'#e5e7eb':uniforms[n.sprite],
+      collarColor:guard?'#9ca3af':maid?'#93c5fd':n.sprite==='service'?'#e8fff3':'#ffffff',
+      pants:female && n.sprite!=='service' && !maid?'skirt':'trousers',
+      pantsColor:guard?'#111827':maid?'#6b7280':n.sprite==='service'?'#1f2937':'#243b63',
+      shoeColor:'#17171c',cap:guard?'#111827':null,upperFace:analyst?'glasses':'none',
+      middleFace:'none',lowerFace:'none',accessory:manager&&!guard?'necklace':'none',
+      watch:manager,bag:analyst?1:0,badge:!guard&&!maid,accessColor:modern.shirtColor
+    };
+  }
   function npcLook(n) {
     if (NLc[n.id]) return NLc[n.id]; const r = NR[n.id] || NR.bm, i = Math.max(0, NRK.indexOf(n.id)) + 1, g = n.g || r[0], fem = g === 'female', sp = r[2];
-    return NLc[n.id] = { gender: g, body: 'regular', skin: ['#efbd96', '#dba17b', '#f5cda9'][i % 3], hair: r[1], hairColor: ['#2b2322', '#493329', '#191c20', '#70503a'][i % 4], upperFace: i % 4 === 0 ? 'glasses' : 'none', middleFace: i % 6 === 0 ? 'freckles' : 'none', lowerFace: !fem && i % 3 === 0 ? 'beard' : 'none', shirt: sp, shirtColor: r[3], pants: fem && i % 2 === 0 ? 'skirt' : 'trousers', pantsColor: n.id === 'guard' ? '#1b2735' : '#303842', shoes: 'formal', shoeColor: '#25272d', accessory: n.id === 'guard' ? 'badge' : n.id === 'maid' ? 'none' : i % 2 ? 'tie' : 'badge', accessColor: '#d8bc77', effect: 'none', badge: n.id !== 'guard' && n.id !== 'maid' };
+    const modern = { gender: g, body: 'regular', skin: ['#efbd96', '#dba17b', '#f5cda9'][i % 3], hair: r[1], hairColor: ['#2b2322', '#493329', '#191c20', '#70503a'][i % 4], upperFace: i % 4 === 0 ? 'glasses' : 'none', middleFace: i % 6 === 0 ? 'freckles' : 'none', lowerFace: !fem && i % 3 === 0 ? 'beard' : 'none', shirt: sp, shirtColor: r[3], pants: fem && i % 2 === 0 ? 'skirt' : 'trousers', pantsColor: n.id === 'guard' ? '#1b2735' : '#303842', shoes: 'formal', shoeColor: '#25272d', accessory: n.id === 'guard' ? 'badge' : n.id === 'maid' ? 'none' : i % 2 ? 'tie' : 'badge', accessColor: '#d8bc77', effect: 'none', badge: n.id !== 'guard' && n.id !== 'maid' };
+    return NLc[n.id] = personalRoster ? originalAppearance(n,modern) : modern;
   }
   const OK = { gender: ['male', 'female'], body: ['slim', 'regular', 'broad'], hair: ['short', 'long', 'pony', 'bob', 'bun', 'spiky', 'side', 'bald'], upperFace: ['none', 'glasses', 'sunglasses'], middleFace: ['none', 'freckles', 'blush', 'mask'], lowerFace: ['none', 'beard', 'mustache'], shirt: ['shirt', 'blazer', 'security', 'apron', 'tee'], pants: ['trousers', 'skirt', 'shorts'], shoes: ['formal', 'sneakers', 'boots'], accessory: ['none', 'tie', 'badge', 'lanyard', 'necklace', 'watch', 'earrings'], effect: ['none', 'aura', 'sparkle'] };
   const HEX = /^#[0-9a-fA-F]{6}$/, COLS = ['skin', 'hairColor', 'shirtColor', 'pantsColor', 'shoeColor', 'accessColor'];

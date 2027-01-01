@@ -1,0 +1,14 @@
+{
+  "OD": {
+    "name": "วงเงินกู้เบิกเกินบัญชี",
+    "purpose": "เงินทุนหมุนเวียนระยะสั้น เสริมสภาพคล่องระหว่างรอรับเงินและชำระค่าสินค้าให้คู่ค้า",
+    "repayment": "จ่ายดอกเบี้ยเมื่อใช้วงเงิน",
+    "url": "https://www.kasikornbank.com/th/business/sme/loan/working-capital/pages/overdraft.aspx"
+  },
+  "Term Loan": {
+    "name": "เงินกู้เพื่อการพาณิชย์",
+    "purpose": "ลงทุนขยายกิจการ ซื้อสินทรัพย์ถาวร เช่น ที่ดิน อาคาร หรือเครื่องจักร",
+    "repayment": "ชำระเงินต้นรายเดือน รายไตรมาส หรือครั้งเดียวตามเงื่อนไข",
+    "url": "https://www.kasikornbank.com/th/business/loan/term-loan/pages/commercial-loan.aspx"
+  }
+}
