@@ -1,7 +1,7 @@
 // Only cache the app shell. Session parameters and AI requests never become cache keys.
 const scope = self.registration.scope
 const prefix = 'bom-s1a2no1-' + scope + '-'
-const version = prefix + 'v19'
+const version = prefix + 'v20'
 const shell = ['./','three.min.js','manifest.json','icon-180.png','icon-192.png',
   'icon-512.png','icon-maskable-512.png'].map(path => new URL(path,scope).href)
 

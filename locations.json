@@ -1,0 +1,8 @@
+{
+  "queue":{"floor":1,"label":"ตู้กดบัตรคิว","owner":"guard","queries":["จุดรับบัตรคิวอยู่ตรงไหน","นำทางไปตู้กดคิว"]},
+  "lounge":{"floor":1,"label":"โซนรับรองลูกค้า","owner":"maid","queries":["ขอนั่งพักระหว่างรอรับบริการ","ที่นั่งรอและโซนรับรองลูกค้าอยู่ไหน"]},
+  "lift":{"label":"ลิฟต์","owner":"guard","queries":["ทางไปลิฟต์โดยสารอยู่ตรงไหน"]},
+  "meeting":{"floor":4,"label":"ห้องประชุม Executive","owner":"guard","queries":["ห้องประชุมผู้บริหารอยู่ชั้นไหน"]},
+  "wealth":{"floor":3,"label":"Wealth Lounge","owner":"guard","queries":["ขอทางไป Wealth Lounge ที่สาขา"]},
+  "printer":{"floor":2,"label":"Printer / อุปกรณ์สำนักงาน","owner":"maid","queries":["เครื่องพิมพ์เอกสารอยู่ที่ไหน"]}
+}

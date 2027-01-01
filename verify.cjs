@@ -21,7 +21,7 @@ async function run() {
       await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
       await page.evaluate(async()=>{
         const keys=await caches.keys()
-        const cache=await caches.open(keys.find(key=>key.endsWith('-v19')))
+        const cache=await caches.open(keys.find(key=>key.endsWith('-v20')))
         const requests=await cache.keys()
         if(requests.length!==7 || requests.some(req=>new URL(req.url).search)) throw Error('Unexpected shell cache')
       })

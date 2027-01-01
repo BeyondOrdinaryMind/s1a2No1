@@ -1,11 +1,17 @@
 {
   "dependencies": {
-    "node-llama-cpp": "^3.22.5"
+    "@huggingface/tokenizers": "^0.3.0",
+    "node-llama-cpp": "^3.22.5",
+    "onnxruntime-node": "1.21.0"
   },
   "devDependencies": {
     "playwright": "^1.66.1"
   },
   "overrides": {
     "tar": "8.2.3"
+  },
+  "scripts": {
+    "models": "node --use-env-proxy setup-model.mjs --with-qwen",
+    "start": "node local.mjs .models/Qwen3-0.6B-Q8_0.gguf"
   }
 }
